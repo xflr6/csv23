@@ -36,6 +36,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 platforms = ["any"]
 
+[tool.setuptools.package-data]
+csv23 = ["*.pyi", "py.typed"]
+
 [tool.setuptools.dynamic]
 version = { attr = "csv23.__version__" }
 
@@ -53,7 +56,7 @@ test = ["coverage", "mock>=4", "pytest>=8", "pytest-cov", "pytest-mock>=3"]
 typing = ["mypy"]
 
 [tool.mypy]
-packages = ["csv23"]
+files = ["csv23", "tests/typing_examples.py"]
 # https://mypy.readthedocs.io/en/stable/existing_code.html#introduce-stricter-options
 warn_unused_configs = true
 warn_redundant_casts = true

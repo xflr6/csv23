@@ -1,9 +1,10 @@
+from collections.abc import Callable
 import functools
 import itertools
 
 __all__ = ['register_reader', 'register_writer', 'get_reader', 'get_writer']
 
-REGISTRY = {}
+REGISTRY: dict[tuple[str, str, str], Callable[..., object]] = {}
 
 KIND = ('reader', 'writer')
 ROWTYPE = ('list', 'dict', 'namedtuple')
