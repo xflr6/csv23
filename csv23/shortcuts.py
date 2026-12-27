@@ -191,6 +191,8 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
                 # NOTE: f.truncate(0) would prepend zero-bytes
                 f.seek(0)
                 f.truncate()
+            # without rows, the header is still in the buffer
+            hashsum.update(_get_update_bytes(buf))
         else:
             writer.writerows(rows)
 

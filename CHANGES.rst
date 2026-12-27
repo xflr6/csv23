@@ -5,7 +5,8 @@ Changelog
 Version 0.4.1 (in development)
 ------------------------------
 
-
+Fix ``write_csv()`` ignoring the ``header`` when used with a ``hashlib`` hash
+and no rows.
 
 
 Version 0.4

@@ -231,7 +231,8 @@ def test_write_csv_hash(rows, header, encoding, hash_name, expected):
 @pytest.mark.parametrize(
     'rows, header, encoding, hash_name',
     [(ROWS, HEADER, ENCODING, 'sha256'),
-     (ROWS, HEADER, 'utf-16', 'sha1')])
+     (ROWS, HEADER, 'utf-16', 'sha1'),
+     ([], HEADER, ENCODING, 'sha256')])
 def test_write_csv_equivalence(tmp_path, rows, header, encoding, hash_name):
     make_hash = functools.partial(hashlib.new, hash_name)
 
