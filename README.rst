@@ -20,20 +20,6 @@ It uses ``utf-8`` as default encoding everywhere.
   additional features included in this library.
 
 
-Improvements
-------------
-
-``csv23`` works around for the following bugs in the stdlib ``csv`` module:
-
-bpo-12178_
-  broken round-trip with ``escapechar`` if your data contains a literal escape
-  character (fixed in Python 3.10)
-
-bpo-31590_
-  broken round-trip with ``escapechar`` and embedded newlines under Python 2
-  (fixed in Python 3.4 but not backported): produce a warning
-
-
 Links
 -----
 
@@ -45,10 +31,20 @@ Links
 - Download: https://pypi.org/project/csv23/#files
 
 
+Installation
+------------
+
+This package runs under Python 3.11+, use pip_ to install:
+
+.. code:: bash
+
+    $ pip install csv23
+
+
 Extras
 ------
 
-The package also provides some convenience functionality such as the
+The package provides some extra convenience functionality such as the
 ``open_csv()`` context manager for opening a CSV file in the right mode and
 returning a ``csv.reader`` or ``csv.writer``:
 
@@ -62,14 +58,10 @@ returning a ``csv.reader`` or ``csv.writer``:
     Spam!, Spam!, Spam!'
     Spam!, Lovely Spam!, Lovely Spam!'
 
-
-Python 3 Extras
----------------
-
-The ``read_csv()`` and ``write_csv()`` functions (available on Python 3 only)
-are most useful if you want (or need to) open a file-like object in the calling
-code, e.g. when reading or writing directly to a binary stream such as a ZIP
-file controlled by the caller (emulated with a ``io.BytesIO`` below):
+The ``read_csv()`` and ``write_csv()`` functions are most useful if you want
+(or need to) open a file-like object in the calling code, e.g. when reading or
+writing directly to a binary stream such as a ZIP file controlled by the caller
+(emulated with a ``io.BytesIO`` below):
 
 .. code:: python
 
@@ -108,20 +100,10 @@ to transparently compress (or decompress) if the file argument is a path that
 ends in one of ``'.bz2'``, ``'.gz'``, and ``'.xz'``.
 
 
-Installation
-------------
-
-This package runs under Python 3.11+, use pip_ to install:
-
-.. code:: bash
-
-    $ pip install csv23
-
-
 See also
 --------
 
-- https://docs.python.org/2/library/csv.html#examples (UnicodeReader, UnicodeWriter)
+- https://docs.python.org/2/library/csv.html#examples (``UnicodeReader``, ``UnicodeWriter``)
 - https://agate.readthedocs.io/en/latest/api/csv.html
 - https://pypi.org/project/backports.csv/
 - https://pypi.org/project/csv342/
@@ -132,9 +114,6 @@ License
 
 This package is distributed under the `MIT license`_.
 
-
-.. _bpo-12178: https://bugs.python.org/issue12178
-.. _bpo-31590: https://bugs.python.org/issue31590
 
 .. _pip: https://pip.readthedocs.io
 
