@@ -36,7 +36,7 @@ Installation
 
 This package runs under Python 3.11+, use pip_ to install:
 
-.. code:: bash
+.. code:: shell
 
     $ pip install csv23
 
