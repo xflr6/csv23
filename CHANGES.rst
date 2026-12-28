@@ -5,9 +5,12 @@ Changelog
 Version 0.4.1 (in development)
 ------------------------------
 
+Fix incorrect checksum returned from ``write_csv(<hash object>)`` when ``rows``
+is empty (yields nothing) and ``header`` is specified.
+
 Fix incorrect checksum returned from ``write_csv(<hash object>)`` when a
-BOM-enabled ``encoding`` is used (i.e. one of `utf-8-sig`, `utf-16`, `utf-32`)
-with more than 1000 ``rows``.
+BOM-enabled ``encoding`` is used (i.e. one of ``utf-8-sig``, ``utf-16``,
+``utf-32``) with more than 1000 ``rows``.
 
 
 Version 0.4
