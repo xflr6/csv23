@@ -2,8 +2,8 @@ Changelog
 =========
 
 
-Version 0.4.1 (in development)
-------------------------------
+Version 0.4.1
+-------------
 
 Fix incorrect checksum returned from ``write_csv(<hash object>)`` when ``rows``
 is empty (yields nothing) and ``header`` is specified.
