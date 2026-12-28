@@ -8,7 +8,6 @@ import gzip
 import io
 import itertools
 import lzma
-import operator
 import pathlib
 import platform
 import sys
@@ -67,34 +66,31 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
             f = file
         else:
             if encoding is None:
-                raise TypeError('need encoding for wrapping byte-stream')
+                raise TypeError('need encoding for decoding byte-stream')
             f = io.TextIOWrapper(file, **open_kwargs)
         f = contextlib.nullcontext(f)
     else:
         if encoding is None:
             raise TypeError('need encoding for opening file by path')
-        filepath = str(file)
-        open_module = _get_open_module(filepath, autocompress=autocompress)
-        f = open_module.open(filepath, mode='rt', **open_kwargs)
+        open_module = _get_open_module(file, autocompress=autocompress)
+        f = open_module.open(file, mode='rt', **open_kwargs)
 
     rows = _iterrows(f, dialect=dialect)
     return list(rows) if as_list else rows
 
 
 def _get_open_module(filepath, /, *, autocompress: bool):
-    suffix = ''.join(filepath.rpartition('.')[1:]).lower()
+    suffix = ''.join(str(filepath).rpartition('.')[1:]).lower()
     if autocompress:
-        result = SUFFIX_OPEN_MODULE.get(suffix, builtins)
-    else:
-        result = builtins
-        if suffix in SUFFIX_OPEN_MODULE:
-            warnings.warn(f'{filepath=} has {suffix=} but autocompress=False')
-    return result
+        return SUFFIX_OPEN_MODULE.get(suffix, builtins)
+    if suffix in SUFFIX_OPEN_MODULE:
+        warnings.warn(f'{filepath=} has {suffix=} but autocompress=False')
+    return builtins
 
 
 def _iterrows(f, /, *, dialect):
-    with f as _f:
-        reader = csv23_reader(_f, dialect=dialect, encoding=False)
+    with f as f_prime:
+        reader = csv23_reader(f_prime, dialect=dialect, encoding=False)
         for row in reader:
             yield row
 
@@ -139,26 +135,24 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
     textio_kwargs = open_kwargs | {'write_through': True}
 
     hashsum = None
-
     if file is None:
         f = (io.TextIOWrapper(io.BytesIO(), **textio_kwargs)
              if encoding is not None else io.StringIO())
     elif hasattr(file, 'write'):
-        result = file
         f = contextlib.nullcontext(io.TextIOWrapper(file, **textio_kwargs)
                                    if encoding is not None else file)
+        result = file
     elif hasattr(file, 'hexdigest'):
-        result = hashsum = file
         if encoding is None:
-            raise TypeError('need encoding for wrapping byte-stream')
+            raise TypeError('need encoding for generating byte-stream')
         f = io.TextIOWrapper(io.BytesIO(), **textio_kwargs)
+        result = hashsum = file
     else:
-        result = pathlib.Path(file)
         if encoding is None:
             raise TypeError('need encoding for opening file by path')
-        filepath = str(file)
-        open_module = _get_open_module(filepath, autocompress=autocompress)
-        f = open_module.open(filepath, mode='wt', **open_kwargs)
+        open_module = _get_open_module(file, autocompress=autocompress)
+        f = open_module.open(file, mode='wt', **open_kwargs)
+        result = pathlib.Path(file)
 
     with f as f:
         writer = csv23_writer(f, dialect=dialect, encoding=False)
@@ -168,9 +162,13 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
 
         if hashsum is not None:
             buf = f.buffer
+            # work around https://github.com/pypy/pypy/issues/3217
+            _get_update_bytes = (buf.getvalue
+                                 if platform.python_implementation() == 'PyPy'
+                                 else buf.getbuffer)
 
             def update_hashsum():
-                hashsum.update(_get_update_bytes(buf))
+                hashsum.update(_get_update_bytes())
                 # NOTE: f.truncate(0) would prepend null bytes (\x00)
                 buf.seek(0)  # f.seek(0) would reset encoder possibly adding BOM
                 f.truncate()
@@ -184,13 +182,10 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             writer.writerows(rows)
 
         if file is None:
-            if encoding is not None:
-                f = f.buffer
-            result = f.getvalue()
+            result = (f.buffer if encoding is not None else f).getvalue()
 
     if hasattr(file, 'write') and encoding is not None:
         f.detach()
-
     return result
 
 
@@ -201,9 +196,3 @@ if sys.version_info < (3, 12):
         return iter(lambda: list(next_slice()), [])
 else:
     itertools_batched = itertools.batched
-
-
-# work around https://github.com/pypy/pypy/issues/3217
-_get_update_bytes = (operator.methodcaller('getvalue')
-                     if platform.python_implementation() == 'PyPy' else
-                     operator.methodcaller('getbuffer'))
