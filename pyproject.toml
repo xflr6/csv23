@@ -74,6 +74,7 @@ addopts = [
   "--doctest-modules",
   "--doctest-glob='*.rst'", "--ignore=docs/conf.py",
   "--cov", "--cov-report=term", "--cov-report=html",
+  "-r fsxX",
   "--strict-config", "--strict-markers",
 ]
 mock_use_standalone_module = true

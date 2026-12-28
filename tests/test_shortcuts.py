@@ -2,13 +2,11 @@ import contextlib
 import functools
 import hashlib
 import io
-import os
+import pathlib
 import sys
 import zipfile
 
 import pytest
-
-import pathlib
 
 from csv23.shortcuts import read_csv, write_csv
 
@@ -217,8 +215,7 @@ def test_write_csv_hash(rows, header, encoding, hash_name, expected):
     assert result is hashsum
     assert result.hexdigest() == expected
 
-@pytest.mark.xfail(reason='https://github.com/xflr6/csv23/issues/10',
-                   raises=AssertionError)
+
 def test_write_csv_hash_bom_encoding(monkeypatch, mocker, hash_name='sha256'):
     monkeypatch.setattr('csv23.shortcuts.HASH_UPDATE_BATCH_SIZE', 5)
 
