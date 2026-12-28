@@ -1,36 +1,26 @@
-"""Verify stdlib binary io behaviour of truncate(0).
+"""Verify stdlib io.BytesIO.truncate(0) behaviour relevant for shortcuts.py implementation.
 
-- https://bugs.python.org/issue8840
-- https://bugs.python.org/issue32228
-- https://bugs.python.org/issue30250
-- https://bugs.python.org/issue27261
-- https://bugs.python.org/issue26158
+References:
+    - https://docs.python.org/3/library/io.html#io.BytesIO
+    - https://github.com/python/cpython/blob/main/Modules/_io/bytesio.c
+    - https://bugs.python.org/issue8840
+    - https://bugs.python.org/issue32228
+    - https://bugs.python.org/issue30250
+    - https://bugs.python.org/issue27261
+    - https://bugs.python.org/issue26158
 """
 
-import contextlib
-import importlib
-
-import pytest
+import io
 
 
-@pytest.mark.parametrize('module, cls', [('io', 'BytesIO')])
-def test_truncate_zero(module, cls):
-    module = importlib.import_module(module)
-    cls = getattr(module, cls)
-    legacy = cls.__name__ == 'StringIO'
-
-    if legacy:
-        BytesIO = lambda: contextlib.closing(cls())  # noqa: E731, N806
-    else:
-        BytesIO = cls  # noqa: N806
-
-    with BytesIO() as f:
+def test_truncate_zero_prepends_zero_bytes():
+    with io.BytesIO() as f:
         f.write(b'spam')
         assert f.tell() == 4
 
         f.truncate(0)
-        assert f.tell() == 0 if legacy else 4
+        assert f.tell() == 4
 
         f.write(b'eggs')
-        assert f.tell() == 4 if legacy else 8
-        assert f.getvalue() == b'eggs' if legacy else b'\x00\x00\00\x00eggs'
+        assert f.tell() == 8
+        assert f.getvalue() == b'\x00\x00\x00\x00eggs'
