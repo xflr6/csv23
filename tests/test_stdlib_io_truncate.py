@@ -15,26 +15,28 @@ import io
 
 def test_truncate_zero_prepends_null_bytes():
     with io.BytesIO() as f:
-        f.write(b'spam')
+        assert f.write(b'spam') == 4
         assert f.tell() == 4
 
-        f.truncate(0)
+        # https://docs.python.org/3/library/io.html#io.IOBase.truncate
+        assert f.truncate(0) == 0
         assert f.tell() == 4
 
-        f.write(b'eggs')
+        assert f.write(b'eggs') == 4
         assert f.tell() == 8
         assert f.getvalue() == b'\x00\x00\x00\x00eggs'
 
 
 def test_seek_zero_truncate_does_not_prepend_null_bytes():
     with io.BytesIO() as f:
-        f.write(b'spam')
+        assert f.write(b'spam') == 4
         assert f.tell() == 4
 
-        f.seek(0)
-        f.truncate()
+        # https://docs.python.org/3/library/io.html#io.IOBase.seek
+        assert f.seek(0) == 0
+        assert f.truncate() == 0
         assert f.tell() == 0
 
-        f.write(b'eggs')
+        assert f.write(b'eggs') == 4
         assert f.tell() == 4
         assert f.getvalue() == b'eggs'
