@@ -25,40 +25,6 @@ SUFFIX_OPEN_MODULE = {'.bz2': bz2,
                       '.xz': lzma}
 
 
-if sys.version_info < (3, 12):
-    def itertools_batched(iterable, /, *, n):
-        iterable = iter(iterable)
-        next_slice = functools.partial(itertools.islice, iterable, n)
-        return iter(lambda: list(next_slice()), [])
-else:
-    itertools_batched = itertools.batched
-
-
-def iterrows(f, dialect=DIALECT):
-    with f as _f:
-        reader = csv23_reader(_f, dialect=dialect, encoding=False)
-        for row in reader:
-            yield row
-
-
-# workaround https://foss.heptapod.net/pypy/pypy/issues/3217
-_get_update_bytes = (operator.methodcaller('getvalue')
-                     if platform.python_implementation() == 'PyPy' else
-                     operator.methodcaller('getbuffer'))
-
-
-def _get_open_module(filepath, autocompress=False):
-    suffix = ''.join(filepath.rpartition('.')[1:]).lower()
-    if autocompress:
-        result = SUFFIX_OPEN_MODULE.get(suffix, builtins)
-    else:
-        result = builtins
-        if suffix in SUFFIX_OPEN_MODULE:
-            msg = 'fille %r has suffix %r but autocompress=False' % (filepath, suffix)
-            warnings.warn(msg)
-    return result
-
-
 def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
              autocompress=False):
     r"""Iterator yielding rows from a file-like object with CSV data.
@@ -109,8 +75,26 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
         open_module = _get_open_module(filepath, autocompress=autocompress)
         f = open_module.open(filepath, mode='rt', **open_kwargs)
 
-    rows = iterrows(f, dialect=dialect)
+    rows = _iterrows(f, dialect=dialect)
     return list(rows) if as_list else rows
+
+
+def _get_open_module(filepath, /, *, autocompress: bool):
+    suffix = ''.join(filepath.rpartition('.')[1:]).lower()
+    if autocompress:
+        result = SUFFIX_OPEN_MODULE.get(suffix, builtins)
+    else:
+        result = builtins
+        if suffix in SUFFIX_OPEN_MODULE:
+            warnings.warn(f'{filepath=} has {suffix=} but autocompress=False')
+    return result
+
+
+def _iterrows(f, /, *, dialect):
+    with f as _f:
+        reader = csv23_reader(_f, dialect=dialect, encoding=False)
+        for row in reader:
+            yield row
 
 
 def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
@@ -200,3 +184,18 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
         f.detach()
 
     return result
+
+
+if sys.version_info < (3, 12):
+    def itertools_batched(iterable, /, *, n):
+        iterable = iter(iterable)
+        next_slice = functools.partial(itertools.islice, iterable, n)
+        return iter(lambda: list(next_slice()), [])
+else:
+    itertools_batched = itertools.batched
+
+
+# work around https://github.com/pypy/pypy/issues/3217
+_get_update_bytes = (operator.methodcaller('getvalue')
+                     if platform.python_implementation() == 'PyPy' else
+                     operator.methodcaller('getbuffer'))

@@ -286,5 +286,5 @@ def test_autocompress_warning(tmp_path):
     target.touch()
 
     filename = target
-    with pytest.warns(UserWarning, match=r'suffix'):
+    with pytest.warns(UserWarning, match=r'has suffix='):
         read_csv(filename)
