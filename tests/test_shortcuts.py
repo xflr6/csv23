@@ -260,12 +260,16 @@ def test_write_csv_hash_bom_encoding(monkeypatch, mocker, hash_name='sha256'):
      ([['spam']], None, ENCODING, 'sha256'),
      ([], ['spam'], ENCODING, 'sha256'),
      (ROWS, HEADER, ENCODING, 'sha256'),
-     (ROWS, HEADER, 'utf-16', 'sha1')])
-def test_write_csv_equivalence(tmp_path, rows, header, encoding, hash_name):
+     (ROWS, HEADER, 'utf-16', 'sha1'),
+     ([(i,) for i in range(10)], None, 'utf-8-sig', 'sha256')])
+def test_write_csv_equivalence(monkeypatch, tmp_path,
+                               rows, header, encoding, hash_name):
+    if len(rows) > 5:
+        # lower batch size to cover *multiple* batched update_hashsum() calls
+        monkeypatch.setattr('csv23.shortcuts.HASH_UPDATE_BATCH_SIZE', 5)
+
     make_hash = functools.partial(hashlib.new, hash_name)
-
     kwargs = {'header': header, 'encoding': encoding}
-
     r_hash = write_csv(make_hash(), rows, **kwargs)
 
     r_none = write_csv(None, rows, **kwargs)

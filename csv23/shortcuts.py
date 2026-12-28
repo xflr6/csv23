@@ -172,7 +172,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             def update_hashsum():
                 hashsum.update(_get_update_bytes(buf))
                 # NOTE: f.truncate(0) would prepend null bytes (\x00)
-                buf.seek(0)
+                buf.seek(0)  # f.seek(0) would reset encoder possibly adding BOM
                 f.truncate()
 
             if header is not None:
