@@ -162,16 +162,6 @@ def test_write_csv_zipfile(tmp_path, rows, header, encoding, expected):
         assert z.read(filename) == expected
 
 
-@contextlib.contextmanager
-def chdir(path):
-    old = os.getcwd()
-    os.chdir(str(path))
-    try:
-        yield None
-    finally:
-        os.chdir(old)
-
-
 @pytest.mark.parametrize(
     'filename, rows, header, encoding, expected',
     [('spam.csv', ROWS, None, ENCODING, BYTES),
@@ -189,7 +179,7 @@ def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected
 
     target = tmp_path / filename
 
-    with chdir(tmp_path):
+    with contextlib.chdir(tmp_path):
         result = write_csv(filename, rows, **kwargs)
         assert result.exists()
         assert target.exists()
@@ -226,6 +216,42 @@ def test_write_csv_hash(rows, header, encoding, hash_name, expected):
 
     assert result is hashsum
     assert result.hexdigest() == expected
+
+@pytest.mark.xfail(reason='https://github.com/xflr6/csv23/issues/10',
+                   raises=AssertionError)
+def test_write_csv_hash_bom_encoding(monkeypatch, mocker, hash_name='sha256'):
+    monkeypatch.setattr('csv23.shortcuts.HASH_UPDATE_BATCH_SIZE', 5)
+
+    class HashSpy:
+        """Replacement for mock.create_autospec(<hash object>) with delegation."""
+
+        def __init__(self, hash_name):
+            self.hashsum = hashlib.new(hash_name)
+            self.mock_calls = []
+
+        def hexdigest(self):
+            self.mock_calls.append(mocker.call.hexdigest())
+            return self.hashsum.hexdigest()
+
+        def update(self, data):
+            # Make a copy of the bytes in the memoryview-object returned by
+            # https://docs.python.org/3/library/io.html#io.BytesIO.getbuffer
+            # to avoid a
+            # 'BufferError: Existing exports of data: object cannot be re-sized'.
+            self.mock_calls.append(mocker.call.update(bytes(data)))
+            self.hashsum.update(data)
+
+    result = write_csv(HashSpy(hash_name), [(i,) for i in range(10)],
+                       encoding='utf-8-sig')
+
+    assert isinstance(result, HashSpy)
+    assert result.mock_calls == [
+        mocker.call.update(b'\xef\xbb\xbf0\r\n1\r\n2\r\n3\r\n4\r\n'),
+        mocker.call.update(b'5\r\n6\r\n7\r\n8\r\n9\r\n')]
+
+    expected_data = b'\xef\xbb\xbf0\r\n1\r\n2\r\n3\r\n4\r\n5\r\n6\r\n7\r\n8\r\n9\r\n'
+    expected = hashlib.new(hash_name, expected_data).hexdigest()
+    assert result.hashsum.hexdigest() == expected
 
 
 @pytest.mark.parametrize(

@@ -24,6 +24,8 @@ SUFFIX_OPEN_MODULE = {'.bz2': bz2,
                       '.gz': gzip,
                       '.xz': lzma}
 
+HASH_UPDATE_BATCH_SIZE = 1_000
+
 
 def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
              autocompress=False):
@@ -166,7 +168,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
 
         if hashsum is not None:
             buf = f.buffer
-            for rows in itertools_batched(rows, n=1_000):
+            for rows in itertools_batched(rows, n=HASH_UPDATE_BATCH_SIZE):
                 writer.writerows(rows)
                 hashsum.update(_get_update_bytes(buf))
                 # NOTE: f.truncate(0) would prepend null bytes (\x00)
