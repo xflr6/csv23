@@ -1,4 +1,4 @@
-"""Verify stdlib io.BytesIO.truncate(0) behaviour relevant for shortcuts.py implementation.
+"""Verify io.BytesIO.truncate(0) behaviour relevant for writers.py and shortcuts.py.
 
 References:
     - https://docs.python.org/3/library/io.html#io.BytesIO
@@ -13,7 +13,7 @@ References:
 import io
 
 
-def test_truncate_zero_prepends_zero_bytes():
+def test_truncate_zero_prepends_null_bytes():
     with io.BytesIO() as f:
         f.write(b'spam')
         assert f.tell() == 4
@@ -24,3 +24,17 @@ def test_truncate_zero_prepends_zero_bytes():
         f.write(b'eggs')
         assert f.tell() == 8
         assert f.getvalue() == b'\x00\x00\x00\x00eggs'
+
+
+def test_seek_zero_truncate_does_not_prepend_null_bytes():
+    with io.BytesIO() as f:
+        f.write(b'spam')
+        assert f.tell() == 4
+
+        f.seek(0)
+        f.truncate()
+        assert f.tell() == 0
+
+        f.write(b'eggs')
+        assert f.tell() == 4
+        assert f.getvalue() == b'eggs'

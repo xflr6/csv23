@@ -96,7 +96,7 @@ class UnicodeBytesWriter(UnicodeWriter):
     def writerow(self, row):
         self._writer.writerow(row)
         line = self._buffer.getvalue().encode(self._encoding)
-        # NOTE: self._buffer.truncate(0) would prepend zero-bytes
+        # NOTE: self._buffer.truncate(0) would prepend null bytes (\x00)
         self._buffer.seek(0)
         self._buffer.truncate()
         return self._stream.write(line)

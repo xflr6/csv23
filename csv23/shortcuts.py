@@ -188,7 +188,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             for rows in iterslices(rows, 1000):
                 writer.writerows(rows)
                 hashsum.update(_get_update_bytes(buf))
-                # NOTE: f.truncate(0) would prepend zero-bytes
+                # NOTE: f.truncate(0) would prepend null bytes (\x00)
                 f.seek(0)
                 f.truncate()
         else:
