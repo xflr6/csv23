@@ -190,7 +190,10 @@ def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected
 
 @pytest.mark.parametrize(
     'rows, header, encoding, hash_name, expected',
-    [(ROWS, None, ENCODING, 'sha256', 'c793b37cb2008e5591d127db8232085e'
+    [([], None, ENCODING, 'sha256', hashlib.sha256(b'').hexdigest()),
+     ([['spam']], None, ENCODING, 'sha256', hashlib.sha256(b'spam\r\n').hexdigest()),
+     ([], ['spam'], ENCODING, 'sha256', hashlib.sha256(b'spam\r\n').hexdigest()),
+     (ROWS, None, ENCODING, 'sha256', 'c793b37cb2008e5591d127db8232085e'
                                       '64944cae5315ca886f57988343f5b111'),
      (ROWS, HEADER, ENCODING, 'sha256', 'ddbbcd4f1b15f3834f5a9ee59a6ee7837'
                                         '7474df6d9b017216b89129ecc394608'),
@@ -253,7 +256,10 @@ def test_write_csv_hash_bom_encoding(monkeypatch, mocker, hash_name='sha256'):
 
 @pytest.mark.parametrize(
     'rows, header, encoding, hash_name',
-    [(ROWS, HEADER, ENCODING, 'sha256'),
+    [([], None, ENCODING, 'sha256'),
+     ([['spam']], None, ENCODING, 'sha256'),
+     ([], ['spam'], ENCODING, 'sha256'),
+     (ROWS, HEADER, ENCODING, 'sha256'),
      (ROWS, HEADER, 'utf-16', 'sha1')])
 def test_write_csv_equivalence(tmp_path, rows, header, encoding, hash_name):
     make_hash = functools.partial(hashlib.new, hash_name)

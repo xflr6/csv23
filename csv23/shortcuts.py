@@ -168,12 +168,18 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
 
         if hashsum is not None:
             buf = f.buffer
-            for rows in itertools_batched(rows, n=HASH_UPDATE_BATCH_SIZE):
-                writer.writerows(rows)
+
+            def update_hashsum():
                 hashsum.update(_get_update_bytes(buf))
                 # NOTE: f.truncate(0) would prepend null bytes (\x00)
                 buf.seek(0)
                 f.truncate()
+
+            if header is not None:
+                update_hashsum()
+            for rows in itertools_batched(rows, n=HASH_UPDATE_BATCH_SIZE):
+                writer.writerows(rows)
+                update_hashsum()
         else:
             writer.writerows(rows)
 
