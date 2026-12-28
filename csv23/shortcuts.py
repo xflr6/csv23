@@ -2,7 +2,7 @@
 
 import builtins
 import bz2
-from contextlib import nullcontext
+import contextlib
 import functools
 import gzip
 import io
@@ -11,6 +11,7 @@ import lzma
 import operator
 import pathlib
 import platform
+import sys
 import warnings
 
 from . import (DIALECT, ENCODING,
@@ -24,10 +25,13 @@ SUFFIX_OPEN_MODULE = {'.bz2': bz2,
                       '.xz': lzma}
 
 
-def iterslices(iterable, size):
-    iterable = iter(iterable)
-    next_slice = functools.partial(itertools.islice, iterable, size)
-    return iter(lambda: list(next_slice()), [])
+if sys.version_info < (3, 12):
+    def itertools_batched(iterable, /, *, n):
+        iterable = iter(iterable)
+        next_slice = functools.partial(itertools.islice, iterable, n)
+        return iter(lambda: list(next_slice()), [])
+else:
+    itertools_batched = itertools.batched
 
 
 def iterrows(f, dialect=DIALECT):
@@ -97,18 +101,16 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
             if encoding is None:
                 raise TypeError('need encoding for wrapping byte-stream')
             f = io.TextIOWrapper(file, **open_kwargs)
-        f = nullcontext(f)
+        f = contextlib.nullcontext(f)
     else:
         if encoding is None:
             raise TypeError('need encoding for opening file by path')
         filepath = str(file)
         open_module = _get_open_module(filepath, autocompress=autocompress)
-        f = open_module.open(filepath, 'rt', **open_kwargs)
+        f = open_module.open(filepath, mode='rt', **open_kwargs)
 
     rows = iterrows(f, dialect=dialect)
-    if as_list:
-        rows = list(rows)
-    return rows
+    return list(rows) if as_list else rows
 
 
 def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
@@ -148,22 +150,17 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
         - if ``file`` is a text stream, ``encoding`` needs to be ``None``.
     """
     open_kwargs = {'encoding': encoding, 'newline': ''}
-    textio_kwargs = dict(write_through=True, **open_kwargs)
+    textio_kwargs = open_kwargs | {'write_through': True}
 
     hashsum = None
 
     if file is None:
-        if encoding is None:
-            f = io.StringIO()
-        else:
-            f = io.TextIOWrapper(io.BytesIO(), **textio_kwargs)
+        f = (io.TextIOWrapper(io.BytesIO(), **textio_kwargs)
+             if encoding is not None else io.StringIO())
     elif hasattr(file, 'write'):
         result = file
-        if encoding is None:
-            f = file
-        else:
-            f = io.TextIOWrapper(file, **textio_kwargs)
-        f = nullcontext(f)
+        f = contextlib.nullcontext(io.TextIOWrapper(file, **textio_kwargs)
+                                   if encoding is not None else file)
     elif hasattr(file, 'hexdigest'):
         result = hashsum = file
         if encoding is None:
@@ -175,17 +172,17 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             raise TypeError('need encoding for opening file by path')
         filepath = str(file)
         open_module = _get_open_module(filepath, autocompress=autocompress)
-        f = open_module.open(filepath, 'wt', **open_kwargs)
+        f = open_module.open(filepath, mode='wt', **open_kwargs)
 
     with f as f:
         writer = csv23_writer(f, dialect=dialect, encoding=False)
 
         if header is not None:
-            writer.writerows([header])
+            writer.writerow(header)
 
         if hashsum is not None:
             buf = f.buffer
-            for rows in iterslices(rows, 1000):
+            for rows in itertools_batched(rows, n=1_000):
                 writer.writerows(rows)
                 hashsum.update(_get_update_bytes(buf))
                 # NOTE: f.truncate(0) would prepend null bytes (\x00)
