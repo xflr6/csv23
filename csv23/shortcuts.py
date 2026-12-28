@@ -63,36 +63,33 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
         if isinstance(file, io.TextIOBase):
             if encoding is not None:
                 raise TypeError('bytes-like object expected')
-            f = file
+            f = contextlib.nullcontext(file)
         else:
             if encoding is None:
                 raise TypeError('need encoding for decoding byte-stream')
-            f = io.TextIOWrapper(file, **open_kwargs)
-        f = contextlib.nullcontext(f)
+            f = contextlib.nullcontext(io.TextIOWrapper(file, **open_kwargs))
     else:
         if encoding is None:
             raise TypeError('need encoding for opening file by path')
-        open_module = _get_open_module(file, autocompress=autocompress)
-        f = open_module.open(file, mode='rt', **open_kwargs)
+        open_func = _get_open_func(file, autocompress=autocompress)
+        f = open_func(file, mode='rt', **open_kwargs)
+    del encoding, open_kwargs
 
-    rows = _iterrows(f, dialect=dialect)
+    def iter_rows(*, dialect):
+        with f as fobj:
+            yield from csv23_reader(fobj, dialect=dialect, encoding=False)
+
+    rows = iter_rows(dialect=dialect)
     return list(rows) if as_list else rows
 
 
-def _get_open_module(filepath, /, *, autocompress: bool):
+def _get_open_func(filepath, /, *, autocompress: bool):
     suffix = ''.join(str(filepath).rpartition('.')[1:]).lower()
     if autocompress:
-        return SUFFIX_OPEN_MODULE.get(suffix, builtins)
+        return SUFFIX_OPEN_MODULE.get(suffix, builtins).open
     if suffix in SUFFIX_OPEN_MODULE:
         warnings.warn(f'{filepath=} has {suffix=} but autocompress=False')
-    return builtins
-
-
-def _iterrows(f, /, *, dialect):
-    with f as f_prime:
-        reader = csv23_reader(f_prime, dialect=dialect, encoding=False)
-        for row in reader:
-            yield row
+    return builtins.open
 
 
 def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
@@ -150,9 +147,10 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
     else:
         if encoding is None:
             raise TypeError('need encoding for opening file by path')
-        open_module = _get_open_module(file, autocompress=autocompress)
-        f = open_module.open(file, mode='wt', **open_kwargs)
+        open_func = _get_open_func(file, autocompress=autocompress)
+        f = open_func(file, mode='wt', **open_kwargs)
         result = pathlib.Path(file)
+    del open_kwargs, textio_kwargs
 
     with f as f:
         writer = csv23_writer(f, dialect=dialect, encoding=False)
