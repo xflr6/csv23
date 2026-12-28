@@ -1,4 +1,4 @@
-"""Verify io.BytesIO.truncate(0) behaviour relevant for writers.py and shortcuts.py.
+"""Verify stdlib io.BytesIO.truncate(0) behaviour relevant for writers.py and shortcuts.py.
 
 References:
     - https://docs.python.org/3/library/io.html#io.BytesIO
