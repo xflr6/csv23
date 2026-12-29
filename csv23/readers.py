@@ -5,8 +5,10 @@ import csv
 from ._common import ENCODING, DIALECT, none_encoding, is_8bit_clean
 from ._dispatch import register_reader
 
-__all__ = ['reader', 'DictReader',
-           'UnicodeTextReader', 'UnicodeBytesReader']
+__all__ = ['reader',
+           'DictReader',
+           'UnicodeTextReader',
+           'UnicodeBytesReader']
 
 
 def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
@@ -82,13 +84,13 @@ class UnicodeReader(Reader):
 
 
 #: Unicode CSV reader for iterables of text (``str``) lines.
-UnicodeTextReader = csv.reader
-register_reader('list', 'text')(UnicodeTextReader)
+UnicodeTextReader = register_reader('list', 'text')(csv.reader)
 
 
 @register_reader('list', 'bytes')
 class UnicodeBytesReader(UnicodeReader):
     """Unicode CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
+
     def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
         text_stream = (str(line, encoding) for line in stream)
         super(UnicodeBytesReader, self).__init__(text_stream, dialect, **kwargs)

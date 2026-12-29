@@ -23,7 +23,7 @@ def test_open_csv(mocker, mock_open, event):
     dialect = mocker.sentinel.dialect
 
     def iterrows():
-        with _open_csv(filename, {}, csv_func, dialect, {}) as reader:
+        with _open_csv(filename, {}, csv_func, {'dialect': dialect}) as reader:
             yield from reader
 
     r = iterrows()

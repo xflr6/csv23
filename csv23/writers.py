@@ -8,8 +8,10 @@ from ._dispatch import register_writer
 
 from unittest import mock
 
-__all__ = ['writer', 'DictWriter',
-           'UnicodeTextWriter', 'UnicodeBytesWriter']
+__all__ = ['writer',
+           'DictWriter',
+           'UnicodeTextWriter',
+           'UnicodeBytesWriter']
 
 
 def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):

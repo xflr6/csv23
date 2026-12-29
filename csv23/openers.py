@@ -5,7 +5,8 @@ import contextlib
 from ._common import ENCODING, DIALECT, ROWTYPE, none_encoding
 from ._dispatch import get_reader, get_writer
 
-__all__ = ['open_reader', 'open_writer']
+__all__ = ['open_reader',
+           'open_writer']
 
 
 def open_reader(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, **fmtparams):
@@ -41,9 +42,10 @@ def open_reader(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
     """
     if encoding is None:
         encoding = none_encoding()
-    open_kwargs = {'mode': 'r', 'encoding': encoding, 'newline': ''}
-    reader_func = get_reader(rowtype, 'text')
-    return _open_csv(filename, open_kwargs, reader_func, dialect, fmtparams)
+    return _open_csv(filename,
+                     {'mode': 'r', 'encoding': encoding, 'newline': ''},
+                     csv_func=get_reader(rowtype, 'text'),
+                     csv_func_kwargs={'dialect': dialect} | fmtparams)
 
 
 def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, **fmtparams):
@@ -79,19 +81,20 @@ def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
     """
     if encoding is None:
         encoding = none_encoding()
-    open_kwargs = {'mode': 'w', 'encoding': encoding, 'newline': ''}
-    writer_func = get_writer(rowtype, 'text')
     if rowtype == 'dict' and 'fieldnames' not in fmtparams:
         raise TypeError("open_writer(rowtype='dict') requires a 'fieldnames' "
                         "keyword argument to be passed to csv.DictWriter")
-    return _open_csv(filename, open_kwargs, writer_func, dialect, fmtparams)
+    return _open_csv(filename,
+                     {'mode': 'w', 'encoding': encoding, 'newline': ''},
+                     csv_func=get_writer(rowtype, 'text'),
+                     csv_func_kwargs={'dialect': dialect} | fmtparams)
 
 
 @contextlib.contextmanager
-def _open_csv(filename, open_kwargs, csv_func, dialect, reader_kwargs):
-    """open() context manager returning csv_func(<file>, dialect=dialect)."""
+def _open_csv(filename, open_kwargs, csv_func, csv_func_kwargs):
+    """open() context manager returning csv_func(<file>, **csv_func_kwargs)."""
     f = open(filename, **open_kwargs)
     try:
-        yield csv_func(f, dialect=dialect, **reader_kwargs)
+        yield csv_func(f, **csv_func_kwargs)
     finally:
         f.close()
