@@ -46,7 +46,7 @@ def open_csv(filename, mode='r', encoding=ENCODING, dialect=DIALECT,
     r"""Context manager returning a CSV reader/writer (closing the file on exit).
 
     Args:
-        filename: File (name) argument for the :func:`py:io.open` call.
+        filename: File (name) argument for the :func:`py3:open` call.
         mode (str): ``'r'`` for a :func:`csv23.reader`, ``'w'`` for a :func:`csv23.writer`.
         encoding (str): Name of the encoding used to de/encode the file content.
         dialect: CSV dialect argument for the :func:`csv23.reader`/:func:`csv23.writer`.
@@ -89,7 +89,7 @@ def iterrows(filename, encoding=ENCODING, dialect=DIALECT,
     r"""Iterator yielding rows from a CSV file (closed on exaustion or error).
 
     Args:
-        filename: File (name) argument for the :func:`py:io.open` call.
+        filename: File (name) argument for the :func:`py3:open` call.
         encoding (str): Name of the encoding used to decode the file content.
         dialect: CSV dialect argument for :func:`csv23.reader`.
         rowtype (str):
@@ -123,5 +123,4 @@ def iterrows(filename, encoding=ENCODING, dialect=DIALECT,
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
     with open_reader(filename, encoding, dialect, rowtype, **fmtparams) as reader:
-        for row in reader:
-            yield row
+        yield from reader

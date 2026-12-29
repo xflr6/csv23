@@ -3,7 +3,6 @@
 # TODO: consider open_reader(rowtype='OrderedDict') (Python 3.6 compat)
 
 import contextlib
-import io
 
 from ._common import ENCODING, DIALECT, ROWTYPE, none_encoding
 from ._dispatch import get_reader, get_writer
@@ -15,7 +14,7 @@ def open_reader(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
     r"""Context manager returning a CSV reader (closing the file on exit).
 
     Args:
-        filename: File (name) argument for the :func:`py:io.open` call.
+        filename: File (name) argument for the :func:`py3:open` call.
         encoding (str): Name of the encoding used to decode the file content.
         dialect: Dialect argument for the :func:`csv23.reader`.
         rowtype (str): ``'list'`` for a :func:`csv23.reader`,
@@ -53,7 +52,7 @@ def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
     r"""Context manager returning a CSV writer (closing the file on exit).
 
     Args:
-        filename: File (name) argument for the :func:`py:io.open` call.
+        filename: File (name) argument for the :func:`py3:open` call.
         encoding (str): Name of the encoding used to encode the output lines.
         dialect: Dialect argument for the :func:`csv23.writer`.
         rowtype (str): ``'list'`` for a :func:`csv23.writer`,
@@ -92,8 +91,8 @@ def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
 
 @contextlib.contextmanager
 def _open_csv(filename, open_kwargs, csv_func, dialect, reader_kwargs):
-    """io.open() context manager returning csv_func(<file>, dialect=dialect)."""
-    f = io.open(filename, **open_kwargs)
+    """open() context manager returning csv_func(<file>, dialect=dialect)."""
+    f = open(filename, **open_kwargs)
     try:
         yield csv_func(f, dialect=dialect, **reader_kwargs)
     finally:

@@ -1,5 +1,4 @@
 import csv
-import io
 
 import pytest
 
@@ -47,7 +46,7 @@ def test_open_writer(filepath, encoding, row, fmtparams, expected, n=12):
         written = w.writerow(row)
         w.writerows([row] * (n - 1))
 
-    with io.open(filename, encoding=encoding, newline='') as f:
+    with open(filename, encoding=encoding, newline='') as f:
         line = f.read()
 
     assert line == expected * n
@@ -87,13 +86,13 @@ def test_writer(mocker, filepath, inner_encoding,
 
     filename = str(filepath)
 
-    with io.open(filename, **open_kwargs) as f:
+    with open(filename, **open_kwargs) as f:
         w = writer(f, encoding=encoding, **fmtparams)
         assert isinstance(w, expected_type)
         written = w.writerow(row)
         w.writerows([row] * (n - 1))
 
-    with io.open(filename, encoding=file_encoding, newline='') as f:
+    with open(filename, encoding=file_encoding, newline='') as f:
         line = f.read()
 
     assert line == expected * n
