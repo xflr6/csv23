@@ -80,7 +80,7 @@ def open_csv(filename, mode='r', encoding=ENCODING, dialect=DIALECT,
     try:
         open_func = _OPEN_FUNCS[mode]
     except (KeyError, TypeError):
-        raise ValueError('invalid mode: %r' % mode)
+        raise ValueError(f'invalid {mode=}')
     return open_func(filename, encoding, dialect, rowtype, **fmtparams)
 
 

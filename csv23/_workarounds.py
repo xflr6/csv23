@@ -11,7 +11,7 @@ def issue12178(escapechar=ESCAPECHAR):
     return (escapechar * 2) not in line
 
 
-def issue31590(line='spam%s\neggs,spam\r\n' % ESCAPECHAR, escapechar=ESCAPECHAR):
+def issue31590(line=f'spam{ESCAPECHAR}\neggs,spam\r\n', escapechar=ESCAPECHAR):
     with io.StringIO(line, newline='') as stream:
         reader = csv.reader(stream, quoting=csv.QUOTE_NONE, escapechar=escapechar)
         row = next(reader)

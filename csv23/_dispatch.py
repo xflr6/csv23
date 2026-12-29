@@ -37,7 +37,7 @@ def get(kind, rowtype, linetype):
         return REGISTRY[key]
     except (KeyError, TypeError):
         assert kind in KIND and linetype in LINETYPE
-        raise ValueError('invalid/unsupported rowtype: %r' % rowtype)
+        raise ValueError(f'invalid/unsupported {rowtype=}')
 
 
 get_reader, get_writer = (functools.partial(get, k) for k in KIND)
