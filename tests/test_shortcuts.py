@@ -10,9 +10,9 @@ import pytest
 
 from csv23.shortcuts import read_csv, write_csv
 
-ROWS = [[u'sp\xe4m', 'eggs']]
+ROWS = [['sp\xe4m', 'eggs']]
 
-STRING = u'sp\xe4m,eggs\r\n'
+STRING = 'sp\xe4m,eggs\r\n'
 
 ENCODING = 'utf-8'
 
@@ -20,7 +20,7 @@ BYTES = b'sp\xc3\xa4m,eggs\r\n'
 
 HEADER = ['key', 'value']
 
-H_STRING = u'key,value\r\n'
+H_STRING = 'key,value\r\n'
 
 H_BYTES = b'key,value\r\n'
 

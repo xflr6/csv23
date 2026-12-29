@@ -8,9 +8,9 @@ from csv23.writers import writer, UnicodeBytesWriter
 
 EXCEL = {}
 
-QSLASH = {'quoting': csv.QUOTE_MINIMAL, 'escapechar': u'\\'}
+QSLASH = {'quoting': csv.QUOTE_MINIMAL, 'escapechar': '\\'}
 
-SLASH = {'quoting': csv.QUOTE_NONE, 'escapechar': u'\\'}
+SLASH = {'quoting': csv.QUOTE_NONE, 'escapechar': '\\'}
 
 ASCII = {'dialect': 'ascii'}
 

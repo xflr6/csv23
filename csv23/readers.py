@@ -27,7 +27,7 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
         (PY3: :class:`py3:str`) for each row.
 
     >>> import io
-    >>> text = u'Spam!,Spam!,Spam!\r\nSpam!,Lovely Spam!,Lovely Spam!\r\n'
+    >>> text = 'Spam!,Spam!,Spam!\r\nSpam!,Lovely Spam!,Lovely Spam!\r\n'
     >>> with io.StringIO(text, newline='') as f:
     ...     for row in reader(f):
     ...         print(', '.join(row))
@@ -56,7 +56,7 @@ class DictReader(csv.DictReader):
         self.reader = reader(f, dialect, encoding, **kwds)
 
 
-class Reader(object):
+class Reader:
     """Proxy for ``csv.reader``."""
 
     def __init__(self, stream, dialect=DIALECT, **kwargs):

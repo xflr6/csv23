@@ -14,7 +14,7 @@ ROW_NAME = 'Row'
 
 
 @register_reader('namedtuple', 'bytes', 'text')
-class NamedTupleReader(object):
+class NamedTupleReader:
     r""":func:`csv23.reader` yielding namedtuples of :func:`py:unicode` strings (PY3: :class:`py3:str`).
 
     Args:
@@ -42,10 +42,10 @@ class NamedTupleReader(object):
         - If ``rename`` is callable, it is applied to turn the first row strings into ``field_names``.
 
     >>> import io
-    >>> text = u'coordinate.x,coordinate.y\r\n11,22\r\n'
+    >>> text = 'coordinate.x,coordinate.y\r\n11,22\r\n'
     >>> with io.StringIO(text, newline='') as f:
     ...     for row in NamedTupleReader(f, rename=lambda x: x.replace('.', '_')):
-    ...         print('%s %s' % (row.coordinate_x, row.coordinate_y))
+    ...         print(row.coordinate_x, row.coordinate_y)
     11 22
     """
 
@@ -100,7 +100,7 @@ class NamedTupleReader(object):
 
 
 @register_writer('namedtuple', 'bytes', 'text')
-class NamedTupleWriter(object):
+class NamedTupleWriter:
     r""":func:`csv23.writer` for namedtuples where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`).
 
     Args:

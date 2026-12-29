@@ -30,10 +30,10 @@ def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
     >>> import io
     >>> with io.StringIO(newline='') as f:  # doctest: +SKIP
     ...     w = writer(f)
-    ...     w.writerow([u'Wonderful Spam', u'Lovely Spam'])
-    ...     w.writerow([u'Spam!', u'Spam!', u'Spam!'])
+    ...     w.writerow(['Wonderful Spam', 'Lovely Spam'])
+    ...     w.writerow(['Spam!', 'Spam!', 'Spam!'])
     ...     f.getvalue()
-    u'Spam!,Spam!,Spam!\r\nWonderful Spam,Lovely Spam\r\n'
+    'Spam!,Spam!,Spam!\r\nWonderful Spam,Lovely Spam\r\n'
 
     Raises:
         NotImplementedError: If ``encoding`` is not 8-bit clean.
@@ -57,7 +57,7 @@ class DictWriter(csv.DictWriter):
         self.writer = writer(f, dialect, encoding, **kwds)
 
 
-class Writer(object):
+class Writer:
     """Proxy for ``csv.writer``."""
 
     def __init__(self, stream, dialect=DIALECT, **kwargs):

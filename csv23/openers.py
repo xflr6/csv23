@@ -30,8 +30,8 @@ def open_reader(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
     >>> with open_reader('spam.csv', encoding='utf-8') as reader:  # doctest: +SKIP
     ...     for row in reader:
     ...         print(row)
-    [u'Spam!', u'Spam!', u'Spam!']
-    [u'Spam!', u'Lovely Spam!', u'Lovely Spam!']
+    ['Spam!', 'Spam!', 'Spam!']
+    ['Spam!', 'Lovely Spam!', 'Lovely Spam!']
     >>> reader.line_num  # doctest: +SKIP
     2
 
@@ -67,8 +67,8 @@ def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
         A context manager returning a Python 3 :func:`py3:csv.writer` stand-in when entering.
 
     >>> with open_writer('spam.csv', encoding='utf-8') as writer:  # doctest: +SKIP
-    ...     writer.writerow([u'Spam!', u'Spam!', u'Spam!'])
-    ...     writer.writerow([u'Spam!', u'Lovely Spam!', u'Lovely Spam!'])
+    ...     writer.writerow(['Spam!', 'Spam!', 'Spam!'])
+    ...     writer.writerow(['Spam!', 'Lovely Spam!', 'Lovely Spam!'])
 
     Raises:
         TypeError: With ``rowtype='dict'`` but missing ``fieldnames`` keyword argument.

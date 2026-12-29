@@ -13,13 +13,13 @@ ATTRS = ('delimiter', 'lineterminator',
          'skipinitialspace',
          'strict')
 
-EXCEL = {'delimiter': u',',
+EXCEL = {'delimiter': ',',
          'quoting': csv.QUOTE_MINIMAL,
-         'quotechar': u'"',
+         'quotechar': '"',
          'doublequote': True,
          'escapechar': None}
 
-EXCEL_TAB = dict(EXCEL, delimiter=u'\t')
+EXCEL_TAB = dict(EXCEL, delimiter='\t')
 
 ARGS_FORMAT_DIALECT = [([], {}, csv.excel),
                        ([None], {}, csv.excel),

@@ -61,7 +61,7 @@ def open_csv(filename, mode='r', encoding=ENCODING, dialect=DIALECT,
     Returns:
         A context manager returning a Python 3 :func:`py3:csv.reader`/:func:`py3:csv.writer` stand-in when entering.
 
-    >>> row = [u'Wonderful Spam', u'Lovely Spam']
+    >>> row = ['Wonderful Spam', 'Lovely Spam']
     >>> with open_csv('spam.csv', 'w') as writer:  # doctest: +SKIP
     ...     writer.writerow(row)
     >>> with open_csv('spam.csv') as reader:  # doctest: +SKIP
@@ -106,11 +106,11 @@ def iterrows(filename, encoding=ENCODING, dialect=DIALECT,
     >>> for row in iterrows('spam.csv', encoding='utf-8'):  # doctest: +SKIP
     ...     print(row)
     ...     break
-    [u'Wonderful Spam', u'Lovely Spam']
+    ['Wonderful Spam', 'Lovely Spam']
 
     >>> rows = iterrows('spam.csv', encoding='utf-8')  # doctest: +SKIP
     >>> next(rows)  # doctest: +SKIP
-    [u'Wonderful Spam', u'Lovely Spam']
+    ['Wonderful Spam', 'Lovely Spam']
     >>> rows.close()  # doctest: +SKIP
 
     Notes:
