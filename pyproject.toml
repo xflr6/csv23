@@ -69,7 +69,7 @@ max-line-length = 120
 
 [tool.pytest.ini_options]
 minversion = "8"
-testpaths = ["csv23", "tests"]
+testpaths = ["README.rst", "csv23", "tests"]
 addopts = [
   "--doctest-modules",
   "--doctest-glob='*.rst'", "--ignore=docs/conf.py",

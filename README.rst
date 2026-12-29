@@ -70,7 +70,7 @@ writing directly to a binary stream such as a ZIP file controlled by the caller
 
     >>> import zipfile
     >>> with (zipfile.ZipFile(buf, mode='w') as z,
-              z.open('spam.csv', mode='w') as f):
+    ...       z.open('spam.csv', mode='w') as f):
     ...     csv23.write_csv(f, [[1, None]], header=['spam', 'eggs'])
     <zipfile...>
 
