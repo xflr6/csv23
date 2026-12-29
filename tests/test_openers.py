@@ -4,7 +4,30 @@ import sys
 
 import pytest
 
-from csv23.openers import _open_csv
+from csv23.openers import open_csv, _open_csv_file
+
+LINE = 'Wonderful Spam,Lovely Spam\r\n'
+
+ROW = ['Wonderful Spam', 'Lovely Spam']
+
+
+def test_open_csv(filepath, row=ROW):
+    filename = str(filepath)
+
+    with open_csv(filename, mode='w') as w:
+        w.writerow(row)
+
+    with open_csv(filename) as r:
+        assert list(r) == [row]
+
+    with open_csv(filename, 'r') as r:
+        assert list(r) == [row]
+
+
+@pytest.mark.parametrize('mode', ['nonmode', None, object(), []])
+def test_open_csv_mode_invalid(mode, filename='nonfile'):
+    with pytest.raises(ValueError, match=r'invalid mode'):
+        open_csv(filename, mode)
 
 
 xfail_pypy = pytest.mark.xfail(sys.implementation.name == 'pypy',
@@ -16,14 +39,14 @@ xfail_pypy = pytest.mark.xfail(sys.implementation.name == 'pypy',
                          ['close',
                           pytest.param('gc', marks=[xfail_pypy]),
                           RuntimeError])
-def test_open_csv(mocker, mock_open, event):
+def test_open_csv_file(mocker, mock_open, event):
     stream = mock_open.return_value
     csv_func = mocker.create_autospec(csv.reader, return_value=itertools.count())
     filename = mocker.sentinel.filename
     dialect = mocker.sentinel.dialect
 
     def iterrows():
-        with _open_csv(filename, {}, csv_func, {'dialect': dialect}) as reader:
+        with _open_csv_file(filename, {}, csv_func, {'dialect': dialect}) as reader:
             yield from reader
 
     r = iterrows()
