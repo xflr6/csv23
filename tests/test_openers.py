@@ -24,8 +24,7 @@ def test_open_csv(mocker, mock_open, event):
 
     def iterrows():
         with _open_csv(filename, {}, csv_func, dialect, {}) as reader:
-            for row in reader:
-                yield row
+            yield from reader
 
     r = iterrows()
     assert next(r) == 0

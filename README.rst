@@ -69,7 +69,8 @@ writing directly to a binary stream such as a ZIP file controlled by the caller
     >>> buf = io.BytesIO()
 
     >>> import zipfile
-    >>> with zipfile.ZipFile(buf, 'w') as z, z.open('spam.csv', 'w') as f:
+    >>> with (zipfile.ZipFile(buf, mode='w') as z,
+              z.open('spam.csv', mode='w') as f):
     ...     csv23.write_csv(f, [[1, None]], header=['spam', 'eggs'])
     <zipfile...>
 

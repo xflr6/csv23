@@ -48,7 +48,7 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
     source = tmp_path / 'spam.csv'
     if isinstance(buf, io.TextIOBase):
         assert encoding is None
-        with source.open('wt', encoding='utf-8', newline='') as f:
+        with source.open(mode='wt', encoding='utf-8', newline='') as f:
             f.write(src)
         open_kwargs = {'mode': 'rt', 'encoding': 'utf-8', 'newline': ''}
         kwargs['encoding'] = None
@@ -88,7 +88,8 @@ def test_read_csv_filename(tmp_path, raw, encoding, expected):
 def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
     archive = tmp_path / 'spam.zip'
     filename = 'spam.csv'
-    with zipfile.ZipFile(archive, 'w') as z, z.open(filename, 'w') as f:
+    with (zipfile.ZipFile(archive, mode='w') as z,
+          z.open(filename, mode='w') as f):
         f.write(raw)
 
     assert archive.exists()
@@ -144,7 +145,8 @@ def test_write_csv_zipfile(tmp_path, rows, header, encoding, expected):
 
     archive = tmp_path / 'spam.zip'
     filename = 'spam.csv'
-    with zipfile.ZipFile(archive, 'w') as z, z.open(filename, 'w') as f:
+    with (zipfile.ZipFile(archive, mode='w') as z,
+          z.open(filename, mode='w') as f):
         if encoding is None:
             with pytest.raises(expected[0], match=expected[1]):
                 write_csv(f, rows, **kwargs)
@@ -297,7 +299,7 @@ def test_roundtrip_csv_autocompress(tmp_path, filename, open_module,
 
     open_module = importlib.import_module(open_module)
 
-    with open_module.open(filename, 'wb') as f:
+    with open_module.open(filename, mode='wb') as f:
         f.write(raw)
 
     kwargs = {'encoding': encoding, 'autocompress': True}

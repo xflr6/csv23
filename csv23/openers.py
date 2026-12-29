@@ -1,7 +1,5 @@
 """Convenience context managers."""
 
-# TODO: consider open_reader(rowtype='OrderedDict') (Python 3.6 compat)
-
 import contextlib
 
 from ._common import ENCODING, DIALECT, ROWTYPE, none_encoding

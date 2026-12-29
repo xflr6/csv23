@@ -62,7 +62,7 @@ def open_csv(filename, mode='r', encoding=ENCODING, dialect=DIALECT,
         A context manager returning a Python 3 :func:`py3:csv.reader`/:func:`py3:csv.writer` stand-in when entering.
 
     >>> row = ['Wonderful Spam', 'Lovely Spam']
-    >>> with open_csv('spam.csv', 'w') as writer:  # doctest: +SKIP
+    >>> with open_csv('spam.csv', mode='w') as writer:  # doctest: +SKIP
     ...     writer.writerow(row)
     >>> with open_csv('spam.csv') as reader:  # doctest: +SKIP
     ...     assert list(reader) == [row]

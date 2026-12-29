@@ -10,13 +10,13 @@ ROW = ['Wonderful Spam', 'Lovely Spam']
 def test_open_csv(filepath, row=ROW):
     filename = str(filepath)
 
-    with open_csv(filename, 'w') as w:
+    with open_csv(filename, mode='w') as w:
         w.writerow(row)
 
-    with open_csv(filename, 'r') as r:
+    with open_csv(filename) as r:
         assert list(r) == [row]
 
-    with open_csv(filename) as r:
+    with open_csv(filename, 'r') as r:
         assert list(r) == [row]
 
 
@@ -28,8 +28,7 @@ def test_open_csv_mode_invalid(mode, filename='nonfile'):
 
 def test_iterrows(filepath, encoding, line=LINE, expected=ROW):
     text = ''.join(f'{i:d},{line}' for i in range(1, 4))
-    # pathlib.Path.write_text() lacks newline='' support
-    filepath.write_bytes(text.encode(encoding))
+    filepath.write_text(text, encoding=encoding, newline='')
     rows = iterrows(str(filepath), encoding=encoding)
 
     assert next(rows) == ['1'] + expected
