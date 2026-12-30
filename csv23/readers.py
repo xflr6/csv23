@@ -3,7 +3,7 @@
 import csv
 
 from ._common import ENCODING, DIALECT, none_encoding, is_8bit_clean
-from ._dispatch import register_reader
+from ._dispatch import register_reader, get_reader
 
 __all__ = ['reader',
            'DictReader',
@@ -40,12 +40,12 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
         NotImplementedError: If ``encoding`` is not 8-bit clean.
     """
     if encoding is False:
-        return UnicodeTextReader(stream, dialect, **fmtparams)
+        return get_reader('list', 'text')(stream, dialect, **fmtparams)
     if encoding is None:
         encoding = none_encoding()
     if not is_8bit_clean(encoding):
         raise NotImplementedError
-    return UnicodeBytesReader(stream, dialect, encoding, **fmtparams)
+    return get_reader('list', 'bytes')(stream, dialect, encoding, **fmtparams)
 
 
 @register_reader('dict', 'bytes', 'text')
