@@ -39,7 +39,8 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
     kwargs = {'encoding': encoding, 'as_list': True}
 
     if isinstance(expected, tuple):
-        with pytest.raises(expected[0], match=expected[1]):
+        (exception, match) = expected
+        with pytest.raises(exception, match=match):
             read_csv(buf, **kwargs)
         return
 
@@ -72,7 +73,8 @@ def test_read_csv_filename(tmp_path, raw, encoding, expected):
     kwargs = {'encoding': encoding, 'as_list': True}
 
     if isinstance(expected, tuple):
-        with pytest.raises(expected[0], match=expected[1]):
+        (exception, match) = expected
+        with pytest.raises(exception, match=match):
             read_csv(target, **kwargs)
         return
 
@@ -101,7 +103,8 @@ def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
         z.read(filename) == raw
         if isinstance(expected, tuple):
             assert encoding is None
-            with pytest.raises(expected[0], match=expected[1]):
+            (exception, match) = expected
+            with pytest.raises(exception, match=match):
                 read_csv(f, **kwargs)
             return
 
@@ -147,7 +150,8 @@ def test_write_csv_zipfile(tmp_path, rows, header, encoding, expected):
     with (zipfile.ZipFile(archive, mode='w') as z,
           z.open(filename, mode='w') as f):
         if encoding is None:
-            with pytest.raises(expected[0], match=expected[1]):
+            (exception, match) = expected
+            with pytest.raises(exception, match=match):
                 write_csv(f, rows, **kwargs)
             return
 
@@ -172,7 +176,8 @@ def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected
 
     if isinstance(expected, tuple):
         assert encoding is None
-        with pytest.raises(expected[0], match=expected[1]):
+        (exception, match) = expected
+        with pytest.raises(exception, match=match):
             write_csv(filename, rows, **kwargs)
         return
 
@@ -210,7 +215,8 @@ def test_write_csv_hash(rows, header, encoding, hash_name, expected):
 
     if isinstance(expected, tuple):
         assert encoding is None
-        with pytest.raises(expected[0], match=expected[1]):
+        (exception, match) = expected
+        with pytest.raises(exception, match=match):
             write_csv(hashsum, rows, **kwargs)
         return
 

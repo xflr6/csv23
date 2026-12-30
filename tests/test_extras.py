@@ -25,7 +25,7 @@ def test_named_tuple_reader():  # noqa: N802
 
 def test_named_tuple_reader_empty():  # noqa: N802
     reader = NamedTupleReader([])
-    with pytest.raises(RuntimeError, match='missing header'):
+    with pytest.raises(RuntimeError, match=r'missing header'):
         next(reader)
 
 
