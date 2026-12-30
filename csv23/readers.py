@@ -7,7 +7,6 @@ from ._dispatch import register_reader, get_reader
 
 __all__ = ['reader',
            'DictReader',
-           'UnicodeTextReader',
            'UnicodeBytesReader']
 
 
@@ -48,6 +47,9 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
     return get_reader('list', 'bytes')(stream, dialect, encoding, **fmtparams)
 
 
+register_reader('list', 'text')(csv.reader)
+
+
 @register_reader('dict', 'bytes', 'text')
 class DictReader(csv.DictReader):
     """:func:`csv23.reader` yielding dicts of :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
@@ -81,10 +83,6 @@ class UnicodeReader(Reader):
 
     def __next__(self):
         return next(self._reader)
-
-
-#: Unicode CSV reader for iterables of text (``str``) lines.
-UnicodeTextReader = register_reader('list', 'text')(csv.reader)
 
 
 @register_reader('list', 'bytes')

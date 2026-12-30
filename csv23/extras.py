@@ -5,8 +5,8 @@ import functools
 
 from ._common import DIALECT
 from ._dispatch import register_reader, register_writer
-from . import readers
-from . import writers
+from .readers import reader
+from .writers import writer
 
 __all__ = ['NamedTupleReader', 'NamedTupleWriter']
 
@@ -51,7 +51,7 @@ class NamedTupleReader:
 
     def __init__(self, stream, dialect=DIALECT, rename=False, row_name=ROW_NAME,
                  encoding=False, **kwargs):
-        self._reader = readers.reader(stream, dialect, encoding, **kwargs)
+        self._reader = reader(stream, dialect, encoding, **kwargs)
         self._rename = rename
         self._row_name = row_name
         self._row_cls = None
@@ -115,7 +115,7 @@ class NamedTupleWriter:
     """
 
     def __init__(self, stream, dialect=DIALECT, encoding=False, **kwargs):
-        self._writer = writers.writer(stream, dialect, encoding, **kwargs)
+        self._writer = writer(stream, dialect, encoding, **kwargs)
 
     def writerow(self, row):
         """Write the row namedtuple to the writer's file object,

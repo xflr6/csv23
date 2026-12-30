@@ -10,7 +10,6 @@ from unittest import mock
 
 __all__ = ['writer',
            'DictWriter',
-           'UnicodeTextWriter',
            'UnicodeBytesWriter']
 
 
@@ -49,6 +48,9 @@ def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
     return get_writer('list', 'bytes')(stream, dialect, encoding, **fmtparams)
 
 
+register_writer('list', 'text')(csv.writer)
+
+
 @register_writer('dict', 'bytes', 'text')
 class DictWriter(csv.DictWriter):
     """:func:`csv23.writer` for dicts where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
@@ -63,7 +65,7 @@ class Writer:
     """Proxy for ``csv.writer``."""
 
     def __init__(self, stream, dialect=DIALECT, **kwargs):
-        self._writer = csv.writer(stream, dialect, **kwargs)
+        self._writer = writer(stream, dialect, **kwargs)
 
     @property
     def dialect(self):
@@ -76,10 +78,6 @@ class UnicodeWriter(Writer):
     def writerows(self, rows):
         for r in rows:
             self.writerow(r)
-
-
-# Unicode CSV writer for writing text (``str``) lines.
-UnicodeTextWriter = register_writer('list', 'text')(csv.writer)
 
 
 @register_writer('list', 'bytes')
