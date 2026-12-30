@@ -12,15 +12,13 @@ ROW = ['Wonderful Spam', 'Lovely Spam']
 
 
 def test_open_csv(filepath, row=ROW):
-    filename = str(filepath)
-
-    with open_csv(filename, mode='w') as w:
+    with open_csv(filepath, mode='w') as w:
         w.writerow(row)
 
-    with open_csv(filename) as r:
+    with open_csv(filepath) as r:
         assert list(r) == [row]
 
-    with open_csv(filename, 'r') as r:
+    with open_csv(filepath, 'r') as r:
         assert list(r) == [row]
 
 

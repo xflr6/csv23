@@ -15,15 +15,13 @@ ROWDICTS = [dict(zip(FIELDNAMES, p.split())) for p in PYTHONS]
 
 
 def test_rowtype_dict(filepath, fieldnames=FIELDNAMES, rowdicts=ROWDICTS):
-    filename = str(filepath)
-
-    with open_writer(filename, rowtype='dict', fieldnames=fieldnames) as w:
+    with open_writer(filepath, rowtype='dict', fieldnames=fieldnames) as w:
         assert isinstance(w, csv.DictWriter)
         w.writeheader()
         for r in rowdicts:
             w.writerow(r)
 
-    with open_reader(filename, rowtype='dict') as r:
+    with open_reader(filepath, rowtype='dict') as r:
         assert isinstance(r, csv.DictReader)
         assert list(r) == rowdicts
 

@@ -48,8 +48,7 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
     source = tmp_path / 'spam.csv'
     if isinstance(buf, io.TextIOBase):
         assert encoding is None
-        with source.open(mode='wt', encoding='utf-8', newline='') as f:
-            f.write(src)
+        source.write_text(src, encoding='utf-8', newline='')
         open_kwargs = {'mode': 'rt', 'encoding': 'utf-8', 'newline': ''}
         kwargs['encoding'] = None
     else:

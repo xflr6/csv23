@@ -10,7 +10,7 @@ ROW = ['Wonderful Spam', 'Lovely Spam']
 def test_iterrows(filepath, encoding, line=LINE, expected=ROW):
     text = ''.join(f'{i:d},{line}' for i in range(1, 4))
     filepath.write_text(text, encoding=encoding, newline='')
-    rows = iterrows(str(filepath), encoding=encoding)
+    rows = iterrows(filepath, encoding=encoding)
 
     assert next(rows) == ['1'] + expected
     assert next(rows) == ['2'] + expected

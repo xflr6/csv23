@@ -40,7 +40,7 @@ def test_open_reader(filepath, encoding, line, fmtparams, expected, n=12):
 
     with warnings.catch_warnings():
         warnings.simplefilter('error')
-        with open_reader(str(filepath), encoding=encoding, **fmtparams) as r:
+        with open_reader(filepath, encoding=encoding, **fmtparams) as r:
             assert list(r) == [expected] * n
 
 
