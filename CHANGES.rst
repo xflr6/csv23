@@ -7,6 +7,10 @@ Version 0.4.2 (in development)
 
 Add ``Sniffer`` from ``csv`` to ``csv23`` namespace.
 
+Fix ``read_csv(<io.BytesIO>)`` to keep the ``BytesIO`` passed by the caller
+*open* permitting them e.g. to ``.seek(0)`` to reuse it (consistent with
+``read_csv(<io.StringIO>, encoding=None)`` for ``StringIO``).
+
 
 Version 0.4.1
 -------------

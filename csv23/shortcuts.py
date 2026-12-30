@@ -73,11 +73,13 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
             raise TypeError('need encoding for opening file by path')
         open_func = _get_open_func(file, autocompress=autocompress)
         f = open_func(file, mode='rt', **open_kwargs)
-    del encoding, open_kwargs
+    del open_kwargs
 
     def iter_rows(*, dialect):
         with f as fobj:
             yield from csv23_reader(fobj, dialect=dialect, encoding=False)
+            if hasattr(file, 'read') and encoding is not None:
+                fobj.detach()
 
     rows = iter_rows(dialect=dialect)
     return list(rows) if as_list else rows

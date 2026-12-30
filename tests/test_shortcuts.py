@@ -25,16 +25,10 @@ H_STRING = 'key,value\r\n'
 H_BYTES = b'key,value\r\n'
 
 
-xfail_issue_11 = pytest.mark.xfail(reason='https://github.com/xflr6/csv23/issues/11',
-                                   raises=AssertionError)
-
-
 @pytest.mark.parametrize(
     'src, encoding, expected',
-    [pytest.param(BYTES, ENCODING, ROWS,
-                  marks=xfail_issue_11),
-     pytest.param(H_BYTES + BYTES, ENCODING, [HEADER] + ROWS,
-                  marks=xfail_issue_11),
+    [(BYTES, ENCODING, ROWS),
+     (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
      (BYTES, None, (TypeError, r'need encoding')),
      (STRING, None, ROWS),
      (H_STRING + STRING, None, [HEADER] + ROWS),
@@ -67,6 +61,16 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
 
     with source.open(**open_kwargs) as f:
         assert read_csv(f, **kwargs) == expected
+
+
+@pytest.mark.parametrize('src, encoding, expected',
+                         [(BYTES, ENCODING, ROWS),
+                          (STRING, None, ROWS)])
+def test_read_csv_iobase_reuse(src, encoding, expected):
+    with (io.BytesIO if isinstance(src, bytes) else io.StringIO)(src) as buf:
+        for _ in range(2):
+            assert read_csv(buf, encoding=encoding, as_list=True) == expected
+            buf.seek(0)
 
 
 @pytest.mark.parametrize(
@@ -114,9 +118,11 @@ def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
             (exception, match) = expected
             with pytest.raises(exception, match=match):
                 read_csv(f, **kwargs)
+            assert not f.closed
             return
 
         assert read_csv(f, **kwargs) == expected
+        assert not f.closed
 
 
 @pytest.mark.parametrize(
