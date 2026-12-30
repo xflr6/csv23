@@ -25,10 +25,16 @@ H_STRING = 'key,value\r\n'
 H_BYTES = b'key,value\r\n'
 
 
+xfail_issue_11 = pytest.mark.xfail(reason='https://github.com/xflr6/csv23/issues/11',
+                                   raises=AssertionError)
+
+
 @pytest.mark.parametrize(
     'src, encoding, expected',
-    [(BYTES, ENCODING, ROWS),
-     (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
+    [pytest.param(BYTES, ENCODING, ROWS,
+                  marks=xfail_issue_11),
+     pytest.param(H_BYTES + BYTES, ENCODING, [HEADER] + ROWS,
+                  marks=xfail_issue_11),
      (BYTES, None, (TypeError, r'need encoding')),
      (STRING, None, ROWS),
      (H_STRING + STRING, None, [HEADER] + ROWS),
@@ -42,9 +48,11 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
         (exception, match) = expected
         with pytest.raises(exception, match=match):
             read_csv(buf, **kwargs)
+        assert not buf.closed, 'leave passed buffer open for the caller'
         return
 
     assert read_csv(buf, **kwargs) == expected
+    assert not buf.closed, 'leave passed buffer open for the caller'
 
     source = tmp_path / 'spam.csv'
     if isinstance(buf, io.TextIOBase):
