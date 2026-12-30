@@ -3,14 +3,18 @@ import csv
 __all__ = ['AsciiDelimited']
 
 
-def register(name):
+def register_dialect_cls(*, name: str):
+    assert name.isidentifier()
+
     def decorate(cls):
+        assert issubclass(cls, csv.Dialect)
         csv.register_dialect(name, cls)
         return cls
+
     return decorate
 
 
-@register('ascii')
+@register_dialect_cls(name='ascii')
 class AsciiDelimited(csv.Dialect):
     """https://en.wikipedia.org/wiki/Delimiter#ASCII_Delimited_Text"""
 

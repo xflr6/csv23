@@ -18,6 +18,7 @@ def register_open_func(*, mode: str):
     assert mode not in OPEN_FUNCS
 
     def decorate(func):
+        assert callable(func)
         OPEN_FUNCS[mode] = func
         return func
 

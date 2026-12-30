@@ -19,11 +19,13 @@ def register(kind, rowtype, linetype, second_linetype=None):
     keys = ([(kind, rowtype, linetype)]
             + ([(kind, rowtype, second_linetype)] if second_linetype is not None
                else []))
+    for k in keys:
+        assert k in KEYS
+        assert k not in REGISTRY
 
     def decorate(cls):
+        assert callable(cls)
         for k in keys:
-            assert k in KEYS
-            assert k not in REGISTRY
             REGISTRY[k] = cls
         return cls
 
