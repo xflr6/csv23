@@ -44,7 +44,7 @@ def test_open_writer(filepath, encoding, row, fmtparams, expected, n=12):
         written = w.writerow(row)
         w.writerows([row] * (n - 1))
 
-    line = filepath.read_text(encoding=encoding, newline='')
+    line = filepath.read_bytes().decode(encoding)
     assert line == expected * n
     assert written == write_n
 
@@ -85,6 +85,6 @@ def test_writer(mocker, filepath, inner_encoding,
         written = w.writerow(row)
         w.writerows([row] * (n - 1))
 
-    line = filepath.read_text(encoding=file_encoding, newline='')
+    line = filepath.read_bytes().decode(file_encoding)
     assert line == expected * n
     assert written == write_n
