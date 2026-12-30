@@ -1,5 +1,6 @@
 import contextlib
 import functools
+import gc
 import hashlib
 import io
 import pathlib
@@ -41,9 +42,16 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
     if isinstance(expected, tuple):
         with pytest.raises(expected[0], match=expected[1]):
             read_csv(buf, **kwargs)
+        assert not buf.closed
         return
 
     assert read_csv(buf, **kwargs) == expected
+    gc.collect()
+    assert not buf.closed
+    assert buf.seek(0) == 0
+    assert list(read_csv(buf, encoding=encoding)) == expected
+    gc.collect()
+    assert not buf.closed
 
     source = tmp_path / 'spam.csv'
     if isinstance(buf, io.TextIOBase):
@@ -59,6 +67,38 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
 
     with source.open(**open_kwargs) as f:
         assert read_csv(f, **kwargs) == expected
+        gc.collect()
+        assert not f.closed
+        assert f.seek(0) == 0
+        assert list(read_csv(f, encoding=kwargs['encoding'])) == expected
+        gc.collect()
+        assert not f.closed
+
+
+@pytest.mark.parametrize(
+    'make_buf, encoding',
+    [(lambda: io.StringIO(H_STRING + STRING), None),
+     (lambda: io.BytesIO(H_BYTES + BYTES), ENCODING)])
+def test_read_csv_iobase_not_closed(make_buf, encoding):
+    expected = [HEADER] + ROWS
+
+    with make_buf() as buf:
+        rows = read_csv(buf, encoding=encoding)
+        assert next(rows) == HEADER
+        rows.close()
+        gc.collect()
+        assert not buf.closed
+        assert buf.seek(0) == 0
+        assert read_csv(buf, encoding=encoding, as_list=True) == expected
+        gc.collect()
+        assert not buf.closed
+
+    with make_buf() as buf:
+        rows = read_csv(buf, encoding=encoding)
+        assert next(rows) == HEADER
+        assert not buf.closed
+    assert buf.closed
+    rows.close()
 
 
 @pytest.mark.parametrize(
@@ -104,9 +144,12 @@ def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
             assert encoding is None
             with pytest.raises(expected[0], match=expected[1]):
                 read_csv(f, **kwargs)
+            assert not f.closed
             return
 
         assert read_csv(f, **kwargs) == expected
+        gc.collect()
+        assert not f.closed
 
 
 @pytest.mark.parametrize(

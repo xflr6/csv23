@@ -67,7 +67,7 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
         else:
             if encoding is None:
                 raise TypeError('need encoding for decoding byte-stream')
-            f = contextlib.nullcontext(io.TextIOWrapper(file, **open_kwargs))
+            f = _text_io_wrapper(file, **open_kwargs)
     else:
         if encoding is None:
             raise TypeError('need encoding for opening file by path')
@@ -81,6 +81,16 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
 
     rows = iter_rows(dialect=dialect)
     return list(rows) if as_list else rows
+
+
+@contextlib.contextmanager
+def _text_io_wrapper(file, /, **open_kwargs):
+    f = io.TextIOWrapper(file, **open_kwargs)
+    try:
+        yield f
+    finally:
+        if not f.closed:
+            f.detach()
 
 
 def _get_open_func(filepath, /, *, autocompress: bool):
