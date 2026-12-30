@@ -1,11 +1,7 @@
-"""Python 3 convenience functions."""
-
-# TODO: add csv.Sniffer
-
-from __future__ import unicode_literals
+"""Python 3 drop-in for stdlib csv with added features and convenience functions."""
 
 from csv import (QUOTE_MINIMAL, QUOTE_ALL, QUOTE_NONNUMERIC, QUOTE_NONE,
-                 Error, Dialect, excel, excel_tab, unix_dialect,
+                 Error, Dialect, excel, excel_tab, unix_dialect, Sniffer,
                  field_size_limit,
                  register_dialect, get_dialect, list_dialects,
                  unregister_dialect)
@@ -28,7 +24,7 @@ __all__ = ['open_csv', 'open_reader', 'open_writer',
 __all__ += ['QUOTE_MINIMAL', 'QUOTE_ALL', 'QUOTE_NONNUMERIC', 'QUOTE_NONE',
             'Error', 'Dialect', 'excel', 'excel_tab', 'unix_dialect',
             'field_size_limit',
-            'register_dialect', 'get_dialect', 'list_dialects',
+            'register_dialect', 'get_dialect', 'list_dialects', 'Sniffer',
             'unregister_dialect']
 
 __title__ = 'csv23'

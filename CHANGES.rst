@@ -5,7 +5,7 @@ Changelog
 Version 0.4.2 (in development)
 ------------------------------
 
-
+Add ``Sniffer`` from ``csv`` to ``csv23`` namespace.
 
 
 Version 0.4.1
@@ -106,7 +106,8 @@ Convert unicode values for format parameters like ``delimiter`` to bytes on PY2.
 
 Add PY2 backport of ``csv.unix_dialect``.
 
-Add ``QUOTE_*`` constants, ``Error``, dialects, and associated functions from ``csv`` to csv23 namespace.
+Add ``QUOTE_*`` constants, ``Error``, dialects, and associated functions
+from ``csv`` to ``csv23`` namespace.
 
 
 Version 0.1.1
