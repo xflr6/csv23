@@ -11,7 +11,7 @@ from unittest import mock
 __all__ = ['writer',
            'DictWriter',
            'NamedTupleWriter',
-           'UnicodeBytesWriter']
+           'ListBytesWriter']
 
 
 def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
@@ -118,8 +118,8 @@ class Writer:
 
 
 @register_writer('list', 'bytes')
-class UnicodeBytesWriter(Writer):
-    """Unicode CSV writer for writing 8-bit clean encoded (``bytes``) lines."""
+class ListBytesWriter(Writer):
+    """CSV writer for writing 8-bit clean encoded (``bytes``) lines."""
 
     def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
         buf = io.StringIO(newline='')

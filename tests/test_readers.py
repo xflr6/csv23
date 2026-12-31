@@ -3,7 +3,7 @@ import pytest
 import warnings
 
 from csv23.openers import open_reader
-from csv23.readers import reader, NamedTupleReader, UnicodeBytesReader
+from csv23.readers import reader, NamedTupleReader, ListBytesReader
 
 EXCEL = {}
 
@@ -50,7 +50,7 @@ def test_reader(inner_encoding, line, fmtparams, expected, n=12):
     if encoding is False:
         expected_type = type(csv.reader([]))
     else:
-        expected_type = UnicodeBytesReader
+        expected_type = ListBytesReader
         try:
             line = line.encode(encoding)
         except UnicodeEncodeError:

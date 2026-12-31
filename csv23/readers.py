@@ -10,7 +10,7 @@ from ._dispatch import register_reader, get_reader
 __all__ = ['reader',
            'DictReader',
            'NamedTupleReader',
-           'UnicodeBytesReader']
+           'ListBytesReader']
 
 ROW_NAME = 'Row'
 
@@ -173,8 +173,8 @@ class Reader:
 
 
 @register_reader('list', 'bytes')
-class UnicodeBytesReader(Reader):
-    """Unicode CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
+class ListBytesReader(Reader):
+    """CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
 
     def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
         text_stream = (str(line, encoding) for line in stream)

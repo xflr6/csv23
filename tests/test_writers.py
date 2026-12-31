@@ -4,7 +4,7 @@ import csv
 import pytest
 
 from csv23.openers import open_writer
-from csv23.writers import writer, NamedTupleWriter, UnicodeBytesWriter
+from csv23.writers import writer, NamedTupleWriter, ListBytesWriter
 
 EXCEL = {}
 
@@ -72,7 +72,7 @@ def test_writer(mocker, filepath, inner_encoding,
         file_encoding = 'utf-8'
         open_kwargs = {'mode': 'w', 'encoding': file_encoding, 'newline': ''}
     else:
-        expected_type = UnicodeBytesWriter
+        expected_type = ListBytesWriter
         try:
             write_n = len(expected.encode(encoding))
         except UnicodeEncodeError:

@@ -4,8 +4,8 @@ import csv
 
 import pytest
 
-from csv23.readers import UnicodeBytesReader
-from csv23.writers import UnicodeBytesWriter
+from csv23.readers import ListBytesReader
+from csv23.writers import ListBytesWriter
 
 ATTRS = ('delimiter', 'lineterminator',
          'quoting', 'quotechar', 'doublequote',
@@ -31,7 +31,7 @@ ARGS_FORMAT_DIALECT = [([], {}, csv.excel),
 
 
 @pytest.mark.parametrize('args, fmtparams, expected', ARGS_FORMAT_DIALECT)
-@pytest.mark.parametrize('cls', [UnicodeBytesReader, UnicodeBytesWriter])
+@pytest.mark.parametrize('cls', [ListBytesReader, ListBytesWriter])
 def test_cls_dialect(mocker, cls, args, fmtparams, expected):
     stream = mocker.mock_open()()
     inst = cls(stream, *args, **fmtparams)
