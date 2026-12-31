@@ -2,7 +2,7 @@
 
 import contextlib
 
-from ._common import ENCODING, DIALECT, ROWTYPE, none_encoding
+from ._common import DIALECT, ROWTYPE, ENCODING, none_encoding
 from ._dispatch import get_reader, get_writer
 
 __all__ = ['open_reader',

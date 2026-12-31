@@ -13,11 +13,12 @@ import platform
 import sys
 import warnings
 
-from . import (DIALECT, ENCODING,
-               reader as csv23_reader,
-               writer as csv23_writer)
+from ._common import DIALECT, ENCODING
+from .readers import reader as csv23_reader
+from .writers import writer as csv23_writer
 
-__all__ = ['read_csv', 'write_csv']
+__all__ = ['read_csv',
+           'write_csv']
 
 SUFFIX_OPEN_MODULE = {'.bz2': bz2,
                       '.gz': gzip,

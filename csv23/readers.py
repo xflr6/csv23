@@ -4,7 +4,7 @@ import collections
 import csv
 import functools
 
-from ._common import ENCODING, DIALECT, none_encoding, is_8bit_clean
+from ._common import DIALECT, ENCODING, none_encoding, is_8bit_clean
 from ._dispatch import register_reader, get_reader
 
 __all__ = ['reader',
@@ -48,7 +48,7 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
     if encoding is None:
         encoding = none_encoding()
     if not is_8bit_clean(encoding):
-        raise NotImplementedError
+        raise NotImplementedError(encoding)
     return get_reader('list', 'bytes')(stream, dialect, encoding, **fmtparams)
 
 

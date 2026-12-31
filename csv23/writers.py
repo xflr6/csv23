@@ -3,7 +3,7 @@
 import csv
 import io
 
-from ._common import ENCODING, DIALECT, none_encoding, is_8bit_clean
+from ._common import DIALECT, ENCODING, none_encoding, is_8bit_clean
 from ._dispatch import register_writer, get_writer
 
 from unittest import mock
@@ -45,7 +45,7 @@ def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
     if encoding is None:
         encoding = none_encoding()
     if not is_8bit_clean(encoding):
-        raise NotImplementedError
+        raise NotImplementedError(encoding)
     return get_writer('list', 'bytes')(stream, dialect, encoding, **fmtparams)
 
 

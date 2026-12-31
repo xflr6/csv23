@@ -1,11 +1,11 @@
 import codecs
 import locale
 
-ENCODING = 'utf-8'
-
 DIALECT = 'excel'
 
 ROWTYPE = 'list'
+
+ENCODING = 'utf-8'
 
 EIGHT_BIT_CLEAN = {
     'ascii',

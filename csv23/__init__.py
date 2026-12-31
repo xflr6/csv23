@@ -6,7 +6,7 @@ from csv import (QUOTE_MINIMAL, QUOTE_ALL, QUOTE_NONNUMERIC, QUOTE_NONE,
                  register_dialect, get_dialect, list_dialects,
                  unregister_dialect)
 
-from ._common import ENCODING, DIALECT, ROWTYPE
+from ._common import DIALECT, ROWTYPE, ENCODING
 from .openers import open_csv, open_reader, open_writer
 from .readers import reader, DictReader, NamedTupleReader
 from .writers import writer, DictWriter, NamedTupleWriter
