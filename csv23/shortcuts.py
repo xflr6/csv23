@@ -58,31 +58,33 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
         - ``encoding`` is required if ``file`` is binary or a filesystem path.
         - if ``file`` is a text stream, ``encoding`` needs to be ``None``.
     """
-    open_kwargs = {'encoding': encoding, 'newline': ''}
-    with contextlib.ExitStack() as stack:
-        if hasattr(file, 'read'):
-            if isinstance(file, io.TextIOBase):
-                if encoding is not None:
-                    raise TypeError('bytes-like object expected')
-                f = file
+    def iter_rows(*, dialect):
+        open_kwargs = {'encoding': encoding, 'newline': ''}
+        with contextlib.ExitStack() as stack:
+            if hasattr(file, 'read'):
+                if isinstance(file, io.TextIOBase):
+                    if encoding is not None:
+                        raise TypeError('bytes-like object expected')
+                    f = file
+                else:
+                    if encoding is None:
+                        raise TypeError('need encoding for decoding byte-stream')
+                    f = io.TextIOWrapper(file, **open_kwargs)
+                    stack.callback(f.detach)
             else:
                 if encoding is None:
-                    raise TypeError('need encoding for decoding byte-stream')
-                f = io.TextIOWrapper(file, **open_kwargs)
-        else:
-            if encoding is None:
-                raise TypeError('need encoding for opening file by path')
-            open_func = _get_open_func(file, autocompress=autocompress)
-            f = stack.enter_context(open_func(file, mode='rt', **open_kwargs))
-        del open_kwargs
+                    raise TypeError('need encoding for opening file by path')
+                open_func = _get_open_func(file, autocompress=autocompress)
+                f = stack.enter_context(open_func(file, mode='rt', **open_kwargs))
+            del open_kwargs
 
-        def iter_rows(*, dialect):
+            yield
             yield from csv23_reader(f, dialect=dialect, encoding=False)
-            if hasattr(file, 'read') and encoding is not None:
-                f.detach()
 
-        rows = iter_rows(dialect=dialect)
-        return list(rows) if as_list else rows
+    rows = iter_rows(dialect=dialect)
+    # Open now so close() works even before the first row is requested.
+    next(rows)
+    return list(rows) if as_list else rows
 
 
 def _get_open_func(filepath, /, *, autocompress: bool):

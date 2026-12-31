@@ -93,6 +93,26 @@ def test_read_csv_filename(tmp_path, raw, encoding, expected):
     assert read_csv(target, **kwargs) == expected
 
 
+def test_read_csv_filename_iterator(tmp_path):
+    target = tmp_path / 'spam.csv'
+    target.write_bytes(H_BYTES + BYTES)
+
+    rows = read_csv(target, encoding=ENCODING)
+    assert next(rows) == HEADER
+    assert list(rows) == ROWS
+
+
+@pytest.mark.parametrize('started', [False, True])
+def test_read_csv_filename_iterator_close(mocker, started):
+    stream = io.StringIO(H_STRING + STRING)
+    mocker.patch('builtins.open', return_value=stream)
+    rows = read_csv('spam.csv')
+    if started:
+        assert next(rows) == HEADER
+    rows.close()
+    assert stream.closed
+
+
 @pytest.mark.parametrize(
     'raw, encoding, expected',
     [(BYTES, ENCODING, ROWS),
@@ -324,6 +344,7 @@ def test_roundtrip_csv_autocompress(tmp_path, filename, open_module,
     kwargs = {'encoding': encoding, 'autocompress': True}
 
     assert read_csv(filename, as_list=True, **kwargs) == rows
+    assert list(read_csv(filename, **kwargs)) == rows
 
     target.unlink()
 
