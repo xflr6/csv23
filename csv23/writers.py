@@ -10,6 +10,7 @@ from unittest import mock
 
 __all__ = ['writer',
            'DictWriter',
+           'NamedTupleWriter',
            'UnicodeBytesWriter']
 
 
@@ -59,6 +60,43 @@ class DictWriter(csv.DictWriter):
                  dialect=DIALECT, encoding=False, **kwds):
         super().__init__(mock.mock_open()(), fieldnames, restval, extrasaction)
         self.writer = writer(f, dialect, encoding, **kwds)
+
+
+@register_writer('namedtuple', 'bytes', 'text')
+class NamedTupleWriter:
+    r""":func:`csv23.writer` for namedtuples where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`).
+
+    Args:
+        stream: File-like object (in binary mode if ``encoding`` is given).
+        dialect: Dialect argument for the func:`csv23.writer`.
+        encoding: If not ``False`` (default): name of the encoding used to
+            encode the output lines.
+        \**kwargs: Keyword arguments for the :func:`csv23.writer`.
+
+    Raises:
+        NotImplementedError: If ``encoding`` is not 8-bit clean.
+    """
+
+    def __init__(self, stream, dialect=DIALECT, encoding=False, **kwargs):
+        self._writer = writer(stream, dialect, encoding, **kwargs)
+
+    def writerow(self, row):
+        """Write the row namedtuple to the writer's file object,
+        formatted according to the current dialect."""
+        self._writer.writerow(row._fields)
+        self._writer.writerow(row)
+        self.writerow = self._writer.writerow
+
+    def writerows(self, rows):
+        """Write all the rows namedtuples to the writer's file object,
+        formatted according to the current dialect."""
+        for r in rows:
+            self.writerow(r)
+
+    @property
+    def dialect(self):
+        """A read-only description of the dialect in use by the writer."""
+        return self._writer.dialect
 
 
 class Writer:

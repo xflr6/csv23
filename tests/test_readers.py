@@ -3,7 +3,7 @@ import pytest
 import warnings
 
 from csv23.openers import open_reader
-from csv23.readers import reader, UnicodeBytesReader
+from csv23.readers import reader, NamedTupleReader, UnicodeBytesReader
 
 EXCEL = {}
 
@@ -68,3 +68,74 @@ def test_reader(inner_encoding, line, fmtparams, expected, n=12):
     assert list(r) == [expected] * (n - 1)
     with pytest.raises(StopIteration):
         next(r)
+
+
+def test_named_tuple_reader():  # noqa: N802
+    reader = NamedTupleReader(['spam,eggs\r\n', '1,2\r\n'])
+    assert reader.dialect.delimiter == ','
+    assert reader.line_num == 0
+    assert reader.row_cls is None
+
+    row = next(reader)
+    assert row == ('1', '2')
+    assert row == type(row)(spam='1', eggs='2')
+    assert type(row) is reader.row_cls
+    assert issubclass(reader.row_cls, tuple)
+    assert reader.row_cls.__name__ == 'Row'
+    assert reader.row_cls._fields == ('spam', 'eggs')
+    for _ in range(2):
+        assert reader.line_num == 2
+        assert not list(reader)
+
+
+def test_named_tuple_reader_empty():  # noqa: N802
+    reader = NamedTupleReader([])
+    with pytest.raises(RuntimeError, match=r'missing header'):
+        next(reader)
+
+
+@pytest.mark.parametrize(
+    'header, match',
+    [('1spam,eggs\r\n', r'start with a number|valid identifiers'),  # noqa: N802
+     ('spam spam,eggs\r\n', r'alphanumeric|valid identifiers'),
+     ('spam.spam,eggs\r\n', r'alphanumeric|valid identifiers'),
+     ('spam-spam,eggs\r\n', r'alphanumeric|valid identifiers'),
+     ('class,eggs,\r\n', r'keyword'),
+     ('_spam,eggs\r\n', r'underscore')])
+def test_named_tuple_reader_invalid_fieldname(header, match):
+    reader = NamedTupleReader([header, '1,2\r\n'])
+    with pytest.raises(ValueError, match=match):
+        next(reader)
+
+
+def test_named_tuple_reader_rename():  # noqa: N802
+    lines = ['def,spam.eggs,spam\r\n', '1,2,3\r\n']
+    reader = NamedTupleReader(lines, rename=True)
+    (row,) = list(reader)
+
+    assert row == ('1', '2', '3')
+    assert row == type(row)(_0='1', _1='2', spam='3')
+    assert type(row) is reader.row_cls
+    assert reader.row_cls._fields == ('_0', '_1', 'spam')
+
+
+def test_named_tuple_reader_rename_callable():  # noqa: N802
+    lines = ['spam.eggs,spam\r\n', '1,2\r\n']
+    reader = NamedTupleReader(lines, rename=lambda x: x.replace('.', '_'))
+    (row,) = list(reader)
+
+    assert row == ('1', '2')
+    assert row == type(row)(spam_eggs='1', spam='2')
+    assert type(row) is reader.row_cls
+    assert reader.row_cls._fields == ('spam_eggs', 'spam')
+
+
+def test_named_tuple_reader_row_name(row_name='Spam'):  # noqa: N802
+    lines = ['spam,eggs\r\n', '1,2\r\n']
+    reader = NamedTupleReader(lines, row_name=row_name)
+    (row,) = list(reader)
+
+    assert row == ('1', '2')
+    assert row == type(row)(spam='1', eggs='2')
+    assert type(row) is reader.row_cls
+    assert reader.row_cls.__name__ == row_name

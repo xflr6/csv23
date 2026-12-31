@@ -7,10 +7,9 @@ from csv import (QUOTE_MINIMAL, QUOTE_ALL, QUOTE_NONNUMERIC, QUOTE_NONE,
                  unregister_dialect)
 
 from ._common import ENCODING, DIALECT, ROWTYPE
-from .extras import NamedTupleReader, NamedTupleWriter
 from .openers import open_csv, open_reader, open_writer
-from .readers import reader, DictReader
-from .writers import writer, DictWriter
+from .readers import reader, DictReader, NamedTupleReader
+from .writers import writer, DictWriter, NamedTupleWriter
 
 from .shortcuts import read_csv, write_csv
 

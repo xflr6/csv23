@@ -3,9 +3,8 @@ import csv
 import pytest
 
 from csv23._dispatch import get_reader, get_writer
-from csv23.readers import UnicodeBytesReader, DictReader
-from csv23.writers import UnicodeBytesWriter, DictWriter
-from csv23.extras import NamedTupleReader, NamedTupleWriter
+from csv23.readers import UnicodeBytesReader, DictReader, NamedTupleReader
+from csv23.writers import UnicodeBytesWriter, DictWriter, NamedTupleWriter
 
 
 @pytest.mark.parametrize(
