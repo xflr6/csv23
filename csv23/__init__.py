@@ -1,30 +1,34 @@
 """Python 3 drop-in for stdlib csv with added features and convenience functions."""
 
 from csv import (QUOTE_MINIMAL, QUOTE_ALL, QUOTE_NONNUMERIC, QUOTE_NONE,
-                 Error, Dialect, excel, excel_tab, unix_dialect, Sniffer,
-                 field_size_limit,
-                 register_dialect, get_dialect, list_dialects,
-                 unregister_dialect)
+                 Error,
+                 Dialect, excel, excel_tab, unix_dialect,
+                 Sniffer,
+                 list_dialects, get_dialect,
+                 register_dialect, unregister_dialect,
+                 field_size_limit)
 
-from ._common import DIALECT, ROWTYPE, ENCODING
+from .shortcuts import read_csv, write_csv
 from .openers import open_csv, open_reader, open_writer
 from .readers import reader, DictReader, NamedTupleReader
 from .writers import writer, DictWriter, NamedTupleWriter
 
-from .shortcuts import read_csv, write_csv
+from ._common import DIALECT, ROWTYPE, ENCODING
 
-__all__ = ['open_csv', 'open_reader', 'open_writer',
+__all__ = ['read_csv', 'write_csv',
            'iterrows',
+           'open_csv', 'open_reader', 'open_writer',
            'reader', 'writer',
            'DictReader', 'DictWriter',
-           'NamedTupleReader', 'NamedTupleWriter',
-           'read_csv', 'write_csv']
+           'NamedTupleReader', 'NamedTupleWriter']
 
 __all__ += ['QUOTE_MINIMAL', 'QUOTE_ALL', 'QUOTE_NONNUMERIC', 'QUOTE_NONE',
-            'Error', 'Dialect', 'excel', 'excel_tab', 'unix_dialect',
-            'field_size_limit',
-            'register_dialect', 'get_dialect', 'list_dialects', 'Sniffer',
-            'unregister_dialect']
+            'Error',
+            'Dialect', 'excel', 'excel_tab', 'unix_dialect',
+            'Sniffer',
+            'list_dialects', 'get_dialect',
+            'register_dialect', 'unregister_dialect',
+            'field_size_limit']
 
 __title__ = 'csv23'
 __version__ = '0.4.3.dev0'
