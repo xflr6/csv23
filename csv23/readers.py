@@ -60,9 +60,9 @@ class DictReader(csv.DictReader):
     """:func:`csv23.reader` yielding dicts of :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
 
     def __init__(self, f, fieldnames=None, restkey=None, restval=None,
-                 dialect=DIALECT, encoding=False, **kwds):
+                 dialect=DIALECT, encoding=False, **kwargs):
         super().__init__([], fieldnames, restkey, restval)
-        self.reader = reader(f, dialect, encoding, **kwds)
+        self.reader = reader(f, dialect, encoding, **kwargs)
 
 
 @register_reader('namedtuple', 'bytes', 'text')
@@ -152,13 +152,16 @@ class NamedTupleReader:
 
 
 class Reader:
-    """Proxy for ``csv.reader``."""
+    """Proxy for wrapped ``csv.reader``."""
 
     def __init__(self, stream, dialect=DIALECT, **kwargs):
-        self._reader = csv.reader(stream, dialect, **kwargs)
+        self._reader = reader(stream, dialect, **kwargs)
 
     def __iter__(self):
         return self
+
+    def __next__(self):
+        return next(self._reader)
 
     @property
     def dialect(self):
@@ -169,17 +172,10 @@ class Reader:
         return self._reader.line_num
 
 
-class UnicodeReader(Reader):
-    """CSV reader yielding lists of :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
-
-    def __next__(self):
-        return next(self._reader)
-
-
 @register_reader('list', 'bytes')
-class UnicodeBytesReader(UnicodeReader):
+class UnicodeBytesReader(Reader):
     """Unicode CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
 
     def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
         text_stream = (str(line, encoding) for line in stream)
-        super(UnicodeBytesReader, self).__init__(text_stream, dialect, **kwargs)
+        super().__init__(text_stream, dialect, **kwargs)

@@ -57,9 +57,9 @@ class DictWriter(csv.DictWriter):
     """:func:`csv23.writer` for dicts where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
 
     def __init__(self, f, fieldnames, restval='', extrasaction='raise',
-                 dialect=DIALECT, encoding=False, **kwds):
+                 dialect=DIALECT, encoding=False, **kwargs):
         super().__init__(mock.mock_open()(), fieldnames, restval, extrasaction)
-        self.writer = writer(f, dialect, encoding, **kwds)
+        self.writer = writer(f, dialect, encoding, **kwargs)
 
 
 @register_writer('namedtuple', 'bytes', 'text')
@@ -100,31 +100,31 @@ class NamedTupleWriter:
 
 
 class Writer:
-    """Proxy for ``csv.writer``."""
+    """Proxy for wrapped ``csv.writer``."""
 
     def __init__(self, stream, dialect=DIALECT, **kwargs):
         self._writer = writer(stream, dialect, **kwargs)
+
+    def writerow(self, row):
+        raise NotImplementedError  # pragma: no cover
+
+    def writerows(self, rows):
+        for r in rows:
+            self.writerow(r)
 
     @property
     def dialect(self):
         return self._writer.dialect
 
 
-class UnicodeWriter(Writer):
-    """CSV writer for rows where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
-
-    def writerows(self, rows):
-        for r in rows:
-            self.writerow(r)
-
-
 @register_writer('list', 'bytes')
-class UnicodeBytesWriter(UnicodeWriter):
+class UnicodeBytesWriter(Writer):
     """Unicode CSV writer for writing 8-bit clean encoded (``bytes``) lines."""
 
     def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
-        self._buffer = io.StringIO(newline='')
-        super(UnicodeBytesWriter, self).__init__(self._buffer, dialect, **kwargs)
+        buf = io.StringIO(newline='')
+        super().__init__(buf, dialect, **kwargs)
+        self._buffer = buf
         self._stream = stream
         self._encoding = encoding
 
