@@ -111,7 +111,7 @@ def test_named_tuple_reader_invalid_fieldname(header, match):
 def test_named_tuple_reader_rename():  # noqa: N802
     lines = ['def,spam.eggs,spam\r\n', '1,2,3\r\n']
     reader = NamedTupleReader(lines, rename=True)
-    (row,) = list(reader)
+    (row,) = reader
 
     assert row == ('1', '2', '3')
     assert row == type(row)(_0='1', _1='2', spam='3')
@@ -122,7 +122,7 @@ def test_named_tuple_reader_rename():  # noqa: N802
 def test_named_tuple_reader_rename_callable():  # noqa: N802
     lines = ['spam.eggs,spam\r\n', '1,2\r\n']
     reader = NamedTupleReader(lines, rename=lambda x: x.replace('.', '_'))
-    (row,) = list(reader)
+    (row,) = reader
 
     assert row == ('1', '2')
     assert row == type(row)(spam_eggs='1', spam='2')
@@ -133,7 +133,7 @@ def test_named_tuple_reader_rename_callable():  # noqa: N802
 def test_named_tuple_reader_row_name(row_name='Spam'):  # noqa: N802
     lines = ['spam,eggs\r\n', '1,2\r\n']
     reader = NamedTupleReader(lines, row_name=row_name)
-    (row,) = list(reader)
+    (row,) = reader
 
     assert row == ('1', '2')
     assert row == type(row)(spam='1', eggs='2')

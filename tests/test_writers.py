@@ -94,15 +94,19 @@ def test_writer(mocker, filepath, inner_encoding,
 Row = collections.namedtuple('Row', ['column_1', 'column_2'])
 
 
-@pytest.mark.parametrize(
-    'rows, lines',
-    [([Row('spam', 'spam spam'), Row('eggs', 'eggs, eggs')],  # noqa: N802
-      ['column_1,column_2\r\n', 'spam,spam spam\r\n', 'eggs,"eggs, eggs"\r\n'])])
+@pytest.mark.parametrize('rows, lines',
+                         [([Row('spam', 'spam spam'),
+                            Row('eggs', 'eggs, eggs')],  # noqa: N802
+                           ['column_1,column_2\r\n',
+                            'spam,spam spam\r\n',
+                            'eggs,"eggs, eggs"\r\n'])])
 def test_named_tuple_writer(mocker, rows, lines):
     mock_open = mocker.mock_open()
     with mock_open('spam.csv', mode='w') as f:
         writer = NamedTupleWriter(f)
         assert writer.dialect.delimiter == ','
         writer.writerows(rows)
-    expected = [mocker.call.write(l) for l in lines] + [mocker.call.close()]  # noqa: E741
+
+    expected = ([mocker.call.write(l) for l in lines]  # noqa: E741
+                + [mocker.call.close()])
     assert f.method_calls == expected
