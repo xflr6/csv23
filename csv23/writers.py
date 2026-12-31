@@ -9,9 +9,9 @@ from ._dispatch import register_writer, get_writer
 from unittest import mock
 
 __all__ = ['writer',
+           'ListBytesWriter',
            'DictWriter',
-           'NamedTupleWriter',
-           'ListBytesWriter']
+           'NamedTupleWriter']
 
 
 def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
@@ -52,6 +52,46 @@ def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
 register_writer('list', str)(csv.writer)
 
 
+class Writer:
+    """Proxy for wrapped ``csv.writer``."""
+
+    def __init__(self, stream, **kwargs):
+        self._writer = writer(stream, **kwargs)
+
+    def writerow(self, row):
+        raise NotImplementedError  # pragma: no cover
+
+    def writerows(self, rows):
+        """Write all rows to the writer's file object, formatted according to the current dialect."""
+        for r in rows:
+            self.writerow(r)
+
+    @property
+    def dialect(self):
+        """A read-only description of the dialect in use by the writer."""
+        return self._writer.dialect
+
+
+@register_writer('list', bytes)
+class ListBytesWriter(Writer):
+    """CSV writer for writing 8-bit clean encoded (``bytes``) lines."""
+
+    def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
+        buf = io.StringIO(newline='')
+        super().__init__(buf, dialect=dialect, **kwargs)
+        self._buffer = buf
+        self._stream = stream
+        self._encoding = encoding
+
+    def writerow(self, row):
+        self._writer.writerow(row)
+        line = self._buffer.getvalue().encode(self._encoding)
+        # NOTE: self._buffer.truncate(0) would prepend null bytes (\x00)
+        self._buffer.seek(0)
+        self._buffer.truncate()
+        return self._stream.write(line)
+
+
 @register_writer('dict', str)
 @register_writer('dict', bytes)
 class DictWriter(csv.DictWriter):
@@ -65,7 +105,7 @@ class DictWriter(csv.DictWriter):
 
 @register_writer('namedtuple', str)
 @register_writer('namedtuple', bytes)
-class NamedTupleWriter:
+class NamedTupleWriter(Writer):
     r""":func:`csv23.writer` for namedtuples where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`).
 
     Args:
@@ -80,60 +120,10 @@ class NamedTupleWriter:
     """
 
     def __init__(self, stream, dialect=DIALECT, encoding=False, **kwargs):
-        self._writer = writer(stream, dialect, encoding, **kwargs)
+        super().__init__(stream, dialect=dialect, encoding=encoding, **kwargs)
 
     def writerow(self, row):
-        """Write the row namedtuple to the writer's file object,
-        formatted according to the current dialect."""
+        """Write the row to the writer's file object, formatted according to the current dialect."""
         self._writer.writerow(row._fields)
         self._writer.writerow(row)
         self.writerow = self._writer.writerow
-
-    def writerows(self, rows):
-        """Write all the rows namedtuples to the writer's file object,
-        formatted according to the current dialect."""
-        for r in rows:
-            self.writerow(r)
-
-    @property
-    def dialect(self):
-        """A read-only description of the dialect in use by the writer."""
-        return self._writer.dialect
-
-
-class Writer:
-    """Proxy for wrapped ``csv.writer``."""
-
-    def __init__(self, stream, dialect=DIALECT, **kwargs):
-        self._writer = writer(stream, dialect, **kwargs)
-
-    def writerow(self, row):
-        raise NotImplementedError  # pragma: no cover
-
-    def writerows(self, rows):
-        for r in rows:
-            self.writerow(r)
-
-    @property
-    def dialect(self):
-        return self._writer.dialect
-
-
-@register_writer('list', bytes)
-class ListBytesWriter(Writer):
-    """CSV writer for writing 8-bit clean encoded (``bytes``) lines."""
-
-    def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
-        buf = io.StringIO(newline='')
-        super().__init__(buf, dialect, **kwargs)
-        self._buffer = buf
-        self._stream = stream
-        self._encoding = encoding
-
-    def writerow(self, row):
-        self._writer.writerow(row)
-        line = self._buffer.getvalue().encode(self._encoding)
-        # NOTE: self._buffer.truncate(0) would prepend null bytes (\x00)
-        self._buffer.seek(0)
-        self._buffer.truncate()
-        return self._stream.write(line)

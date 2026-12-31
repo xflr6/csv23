@@ -8,9 +8,9 @@ from ._common import DIALECT, ENCODING, none_encoding, is_8bit_clean
 from ._dispatch import register_reader, get_reader
 
 __all__ = ['reader',
+           'ListBytesReader',
            'DictReader',
-           'NamedTupleReader',
-           'ListBytesReader']
+           'NamedTupleReader']
 
 ROW_NAME = 'Row'
 
@@ -55,6 +55,40 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
 register_reader('list', str)(csv.reader)
 
 
+class Reader:
+    """Proxy for wrapped ``csv.reader``."""
+
+    def __init__(self, stream, **kwargs):
+        self._reader = reader(stream, **kwargs)
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self._reader)
+
+    @property
+    def dialect(self):
+        """A read-only description of the dialect in use by the parser."""
+        return self._reader.dialect
+
+    @property
+    def line_num(self):
+        """The number of lines read from the source iterator.
+        This is not the same as the number of records returned,
+        as records can span multiple lines."""
+        return self._reader.line_num
+
+
+@register_reader('list', bytes)
+class ListBytesReader(Reader):
+    """CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
+
+    def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
+        text_stream = (str(line, encoding) for line in stream)
+        super().__init__(text_stream, dialect=dialect, **kwargs)
+
+
 @register_reader('dict', str)
 @register_reader('dict', bytes)
 class DictReader(csv.DictReader):
@@ -68,7 +102,7 @@ class DictReader(csv.DictReader):
 
 @register_reader('namedtuple', str)
 @register_reader('namedtuple', bytes)
-class NamedTupleReader:
+class NamedTupleReader(Reader):
     r""":func:`csv23.reader` yielding namedtuples of :func:`py:unicode` strings (PY3: :class:`py3:str`).
 
     Args:
@@ -105,13 +139,10 @@ class NamedTupleReader:
 
     def __init__(self, stream, dialect=DIALECT, rename=False, row_name=ROW_NAME,
                  encoding=False, **kwargs):
-        self._reader = reader(stream, dialect, encoding, **kwargs)
+        super().__init__(stream, dialect=dialect, encoding=encoding, **kwargs)
         self._rename = rename
         self._row_name = row_name
         self._row_cls = None
-
-    def __iter__(self):
-        return self
 
     def __next__(self):
         """Return the next row of the reader's iterable object as a namedtuple,
@@ -136,48 +167,6 @@ class NamedTupleReader:
         return self._row_cls._make
 
     @property
-    def dialect(self):
-        """A read-only description of the dialect in use by the parser."""
-        return self._reader.dialect
-
-    @property
-    def line_num(self):
-        """The number of lines read from the source iterator.
-        This is not the same as the number of records returned,
-        as records can span multiple lines."""
-        return self._reader.line_num
-
-    @property
     def row_cls(self):
         """The row tuple subclass from :func:`py:collections.namedtuple` (``None`` before the first row is read)."""
         return self._row_cls
-
-
-class Reader:
-    """Proxy for wrapped ``csv.reader``."""
-
-    def __init__(self, stream, dialect=DIALECT, **kwargs):
-        self._reader = reader(stream, dialect, **kwargs)
-
-    def __iter__(self):
-        return self
-
-    def __next__(self):
-        return next(self._reader)
-
-    @property
-    def dialect(self):
-        return self._reader.dialect
-
-    @property
-    def line_num(self):
-        return self._reader.line_num
-
-
-@register_reader('list', bytes)
-class ListBytesReader(Reader):
-    """CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
-
-    def __init__(self, stream, dialect=DIALECT, encoding=ENCODING, **kwargs):
-        text_stream = (str(line, encoding) for line in stream)
-        super().__init__(text_stream, dialect, **kwargs)
