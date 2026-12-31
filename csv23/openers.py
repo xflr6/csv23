@@ -1,6 +1,7 @@
 """Convenience context managers."""
 
 import contextlib
+import functools
 
 from ._common import DIALECT, ROWTYPE, ENCODING, none_encoding
 from ._dispatch import get_reader, get_writer
@@ -25,8 +26,9 @@ def register_open_func(*, mode: str):
     return decorate
 
 
-def open_csv(filename, mode='r', encoding=ENCODING, dialect=DIALECT,
-             rowtype=ROWTYPE, **fmtparams):
+def open_csv(filename, mode='r',
+             encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
+             **fmtparams):
     r"""Context manager returning a CSV reader/writer (closing the file on exit).
 
     Args:
@@ -69,7 +71,9 @@ def open_csv(filename, mode='r', encoding=ENCODING, dialect=DIALECT,
 
 
 @register_open_func(mode='r')
-def open_reader(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, **fmtparams):
+def open_reader(filename,
+                encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
+                **fmtparams):
     r"""Context manager returning a CSV reader (closing the file on exit).
 
     Args:
@@ -102,14 +106,16 @@ def open_reader(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
     """
     if encoding is None:
         encoding = none_encoding()
-    return _open_csv_file(filename,
-                          {'mode': 'r', 'encoding': encoding, 'newline': ''},
-                          csv_func=get_reader(rowtype, str),
-                          csv_func_kwargs={'dialect': dialect} | fmtparams)
+    return _open_csv_file(filename, {'mode': 'r', 'encoding': encoding},
+                          csv_func=functools.partial(get_reader(rowtype, str),
+                                                     dialect=dialect,
+                                                     **fmtparams))
 
 
 @register_open_func(mode='w')
-def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, **fmtparams):
+def open_writer(filename,
+                encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
+                **fmtparams):
     r"""Context manager returning a CSV writer (closing the file on exit).
 
     Args:
@@ -145,14 +151,14 @@ def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
     if rowtype == 'dict' and 'fieldnames' not in fmtparams:
         raise TypeError("open_writer(rowtype='dict') requires a 'fieldnames' "
                         "keyword argument to be passed to csv.DictWriter")
-    return _open_csv_file(filename,
-                          {'mode': 'w', 'encoding': encoding, 'newline': ''},
-                          csv_func=get_writer(rowtype, str),
-                          csv_func_kwargs={'dialect': dialect} | fmtparams)
+    return _open_csv_file(filename, {'mode': 'w', 'encoding': encoding},
+                          csv_func=functools.partial(get_writer(rowtype, str),
+                                                     dialect=dialect,
+                                                     **fmtparams))
 
 
 @contextlib.contextmanager
-def _open_csv_file(filename, open_kwargs, csv_func, csv_func_kwargs):
+def _open_csv_file(filename, open_kwargs, csv_func):
     """open() context manager returning csv_func(<file>, **csv_func_kwargs)."""
-    with open(filename, **open_kwargs) as f:
-        yield csv_func(f, **csv_func_kwargs)
+    with open(filename, newline='', **open_kwargs) as f:
+        yield csv_func(f)

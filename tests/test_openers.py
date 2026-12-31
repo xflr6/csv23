@@ -1,4 +1,5 @@
 import csv
+import functools
 import itertools
 import sys
 
@@ -44,12 +45,13 @@ def test_open_csv_file(mocker, mock_open, event):
     dialect = mocker.sentinel.dialect
 
     def iterrows():
-        with _open_csv_file(filename, {}, csv_func, {'dialect': dialect}) as reader:
+        kwargs = {'csv_func':  functools.partial(csv_func, dialect=dialect)}
+        with _open_csv_file(filename, {}, **kwargs) as reader:
             yield from reader
 
     r = iterrows()
     assert next(r) == 0
-    mock_open.assert_called_once_with(filename)
+    mock_open.assert_called_once_with(filename, newline='')
     csv_func.assert_called_once_with(stream, dialect=dialect)
     stream.close.assert_not_called()
 
