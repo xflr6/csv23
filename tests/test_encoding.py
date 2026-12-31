@@ -15,8 +15,8 @@ def stream(mocker):
 
 @pytest.mark.parametrize(
     'func, cls_key, mode',
-    [(open_reader, ('reader', 'list', 'text'), 'r'),
-     (open_writer, ('writer', 'list', 'text'), 'w')])
+    [(open_reader, ('reader', 'list', str), 'r'),
+     (open_writer, ('writer', 'list', str), 'w')])
 def test_open_func_encoding_none(mocker, mock_open, stream,
                                  func, cls_key, mode, nonclean_none_encoding):
     mock_cls = mocker.create_autospec(csv23._dispatch.REGISTRY[cls_key])
@@ -32,8 +32,8 @@ def test_open_func_encoding_none(mocker, mock_open, stream,
 
 @pytest.mark.parametrize(
     'func, cls_key',
-    [(reader, ('reader', 'list', 'bytes')),
-     (writer, ('writer', 'list', 'bytes'))])
+    [(reader, ('reader', 'list', bytes)),
+     (writer, ('writer', 'list', bytes))])
 def test_func_encoding_none(mocker, stream, func, cls_key, none_encoding):
     mock_cls = mocker.create_autospec(csv23._dispatch.REGISTRY[cls_key])
     mocker.patch.dict('csv23._dispatch.REGISTRY', {cls_key: mock_cls})

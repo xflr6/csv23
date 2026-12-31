@@ -10,23 +10,19 @@ REGISTRY = {}
 
 KIND = ('reader', 'writer')
 ROWTYPE = ('list', 'dict', 'namedtuple')
-LINETYPE = ('bytes', 'text')
+LINE_TYPE = (str, bytes)
 
-KEYS = set(itertools.product(KIND, ROWTYPE, LINETYPE))
+KEYS = set(itertools.product(KIND, ROWTYPE, LINE_TYPE))
 
 
-def register(kind, rowtype, linetype, second_linetype=None):
-    keys = ([(kind, rowtype, linetype)]
-            + ([(kind, rowtype, second_linetype)] if second_linetype is not None
-               else []))
-    for k in keys:
-        assert k in KEYS
-        assert k not in REGISTRY
+def register(kind, rowtype, line_type):
+    key = (kind, rowtype, line_type)
+    assert key in KEYS
+    assert key not in REGISTRY
 
     def decorate(cls):
         assert callable(cls)
-        for k in keys:
-            REGISTRY[k] = cls
+        REGISTRY[key] = cls
         return cls
 
     return decorate
@@ -36,11 +32,11 @@ def register(kind, rowtype, linetype, second_linetype=None):
  register_writer) = (functools.partial(register, k) for k in KIND)
 
 
-def get(kind, rowtype, linetype):
+def get(kind, rowtype, line_type):
     try:
-        return REGISTRY[kind, rowtype, linetype]
+        return REGISTRY[kind, rowtype, line_type]
     except (KeyError, TypeError):
-        assert kind in KIND and linetype in LINETYPE
+        assert kind in KIND and line_type in LINE_TYPE
         raise ValueError(f'invalid/unsupported {rowtype=}')
 
 

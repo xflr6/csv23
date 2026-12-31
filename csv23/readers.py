@@ -44,18 +44,19 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
         NotImplementedError: If ``encoding`` is not 8-bit clean.
     """
     if encoding is False:
-        return get_reader('list', 'text')(stream, dialect, **fmtparams)
+        return get_reader('list', str)(stream, dialect, **fmtparams)
     if encoding is None:
         encoding = none_encoding()
     if not is_8bit_clean(encoding):
         raise NotImplementedError(encoding)
-    return get_reader('list', 'bytes')(stream, dialect, encoding, **fmtparams)
+    return get_reader('list', bytes)(stream, dialect, encoding, **fmtparams)
 
 
-register_reader('list', 'text')(csv.reader)
+register_reader('list', str)(csv.reader)
 
 
-@register_reader('dict', 'bytes', 'text')
+@register_reader('dict', str)
+@register_reader('dict', bytes)
 class DictReader(csv.DictReader):
     """:func:`csv23.reader` yielding dicts of :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
 
@@ -65,7 +66,8 @@ class DictReader(csv.DictReader):
         self.reader = reader(f, dialect, encoding, **kwargs)
 
 
-@register_reader('namedtuple', 'bytes', 'text')
+@register_reader('namedtuple', str)
+@register_reader('namedtuple', bytes)
 class NamedTupleReader:
     r""":func:`csv23.reader` yielding namedtuples of :func:`py:unicode` strings (PY3: :class:`py3:str`).
 
@@ -172,7 +174,7 @@ class Reader:
         return self._reader.line_num
 
 
-@register_reader('list', 'bytes')
+@register_reader('list', bytes)
 class ListBytesReader(Reader):
     """CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
 

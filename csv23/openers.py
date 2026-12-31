@@ -104,7 +104,7 @@ def open_reader(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
         encoding = none_encoding()
     return _open_csv_file(filename,
                           {'mode': 'r', 'encoding': encoding, 'newline': ''},
-                          csv_func=get_reader(rowtype, 'text'),
+                          csv_func=get_reader(rowtype, str),
                           csv_func_kwargs={'dialect': dialect} | fmtparams)
 
 
@@ -147,7 +147,7 @@ def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
                         "keyword argument to be passed to csv.DictWriter")
     return _open_csv_file(filename,
                           {'mode': 'w', 'encoding': encoding, 'newline': ''},
-                          csv_func=get_writer(rowtype, 'text'),
+                          csv_func=get_writer(rowtype, str),
                           csv_func_kwargs={'dialect': dialect} | fmtparams)
 
 
