@@ -154,8 +154,5 @@ def open_writer(filename, encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE, *
 @contextlib.contextmanager
 def _open_csv_file(filename, open_kwargs, csv_func, csv_func_kwargs):
     """open() context manager returning csv_func(<file>, **csv_func_kwargs)."""
-    f = open(filename, **open_kwargs)
-    try:
+    with open(filename, **open_kwargs) as f:
         yield csv_func(f, **csv_func_kwargs)
-    finally:
-        f.close()
