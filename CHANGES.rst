@@ -2,8 +2,8 @@ Changelog
 =========
 
 
-Version 0.4.2 (in development)
-------------------------------
+Version 0.4.2
+-------------
 
 Add ``Sniffer`` from ``csv`` to ``csv23`` namespace.
 
