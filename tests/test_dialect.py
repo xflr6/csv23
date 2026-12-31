@@ -19,7 +19,7 @@ EXCEL = {'delimiter': ',',
          'doublequote': True,
          'escapechar': None}
 
-EXCEL_TAB = dict(EXCEL, delimiter='\t')
+EXCEL_TAB = EXCEL | {'delimiter': '\t'}
 
 ARGS_FORMAT_DIALECT = [([], {}, csv.excel),
                        ([None], {}, csv.excel),
