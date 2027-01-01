@@ -192,6 +192,13 @@ def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
         assert not f.closed
 
 
+def test_read_csv_autocompress_warning(tmp_path):
+    target = tmp_path / 'spam.csv.gz'
+    target.touch()
+    with pytest.warns(UserWarning, match=r'has suffix='):
+        read_csv(target)
+
+
 @pytest.mark.parametrize('rows, header, encoding, expected',
                          [(ROWS, None, ENCODING, BYTES),
                           (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
@@ -207,11 +214,38 @@ def test_write_csv_none(rows, header, encoding, expected):
                           (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
                           (ROWS, None, None, STRING),
                           (ROWS, HEADER, None, H_STRING + STRING)])
-def test_write_csv_write(rows, header, encoding, expected):
+def test_write_csv_iobase(rows, header, encoding, expected):
     with (io.BytesIO() if encoding is not None else io.StringIO()) as buf:
         result = write_csv(buf, rows, header=header, encoding=encoding)
         assert result is buf
         assert result.getvalue() == expected
+
+
+@pytest.mark.parametrize('filename, rows, header, encoding, expected',
+                         [('spam.csv', ROWS, None, ENCODING, BYTES),
+                          ('spam.csv', ROWS, HEADER, ENCODING, H_BYTES + BYTES),
+                          (pathlib.Path('spam.csv'), ROWS, None, ENCODING, BYTES),
+                          ('nonfilename', ROWS, None, None, (TypeError,
+                                                             r'need encoding'))])
+def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected):
+    kwargs = {'header': header, 'encoding': encoding}
+    filename = tmp_path / filename
+
+    if isinstance(expected, tuple):
+        assert encoding is None
+        (exception, match) = expected
+        with pytest.raises(exception, match=match):
+            write_csv(filename, rows, **kwargs)
+        return
+
+    with contextlib.chdir(tmp_path):
+        result = write_csv(filename, rows, **kwargs)
+        assert result.exists()
+        assert filename.exists()
+        assert result.samefile(filename)
+
+    assert filename.stat().st_size
+    assert filename.read_bytes() == expected
 
 
 @pytest.mark.parametrize('rows, header, encoding, expected',
@@ -241,33 +275,6 @@ def test_write_csv_zipfile(tmp_path, rows, header, encoding, expected):
     with zipfile.ZipFile(archive) as z:
         assert z.namelist() == [filename]
         assert z.read(filename) == expected
-
-
-@pytest.mark.parametrize('filename, rows, header, encoding, expected',
-                         [('spam.csv', ROWS, None, ENCODING, BYTES),
-                          ('spam.csv', ROWS, HEADER, ENCODING, H_BYTES + BYTES),
-                          (pathlib.Path('spam.csv'), ROWS, None, ENCODING, BYTES),
-                          ('nonfilename', ROWS, None, None, (TypeError,
-                                                             r'need encoding'))])
-def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected):
-    kwargs = {'header': header, 'encoding': encoding}
-    filename = tmp_path / filename
-
-    if isinstance(expected, tuple):
-        assert encoding is None
-        (exception, match) = expected
-        with pytest.raises(exception, match=match):
-            write_csv(filename, rows, **kwargs)
-        return
-
-    with contextlib.chdir(tmp_path):
-        result = write_csv(filename, rows, **kwargs)
-        assert result.exists()
-        assert filename.exists()
-        assert result.samefile(filename)
-
-    assert filename.stat().st_size
-    assert filename.read_bytes() == expected
 
 
 @pytest.mark.parametrize(
@@ -386,10 +393,3 @@ def test_roundtrip_csv_autocompress(tmp_path,
 
     assert read_csv(filename, as_list=True, **kwargs) == rows
     assert list(read_csv(filename, **kwargs)) == rows
-
-
-def test_autocompress_warning(tmp_path):
-    target = tmp_path / 'spam.csv.gz'
-    target.touch()
-    with pytest.warns(UserWarning, match=r'has suffix='):
-        read_csv(target)
