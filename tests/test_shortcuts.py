@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 import contextlib
 import functools
 import hashlib
@@ -35,8 +36,7 @@ H_BYTES = b'key,value\r\n'
      (STRING, ENCODING, (TypeError, r'bytes-like object expected'))])
 def test_read_csv_iobase(tmp_path, src, encoding, expected):
     buf = (io.BytesIO if isinstance(src, bytes) else io.StringIO)(src)
-
-    kwargs = {'encoding': encoding, 'as_list': True}
+    kwargs = {'encoding': encoding}
 
     if isinstance(expected, tuple):
         (exception, match) = expected
@@ -45,8 +45,14 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
         assert not buf.closed, 'leave passed buffer open for the caller'
         return
 
-    assert read_csv(buf, **kwargs) == expected
+    assert read_csv(buf, as_list=True, **kwargs) == expected
     assert not buf.closed, 'leave passed buffer open for the caller'
+    buf.seek(0)
+    rows = read_csv(buf, **kwargs)
+    assert isinstance(rows, Iterator)
+    assert list(rows) == expected
+    del rows
+    assert not buf.closed
 
     source = tmp_path / 'spam.csv'
     if isinstance(buf, io.TextIOBase):
@@ -58,19 +64,33 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
         assert encoding is not None
         source.write_bytes(src)
         open_kwargs = {'mode': 'rb'}
-
     with source.open(**open_kwargs) as f:
-        assert read_csv(f, **kwargs) == expected
+        assert read_csv(f, as_list=True, **kwargs) == expected
+        assert not f.closed
+        f.seek(0)
+        assert list(read_csv(f, **kwargs)) == expected
+        assert not f.closed
 
 
 @pytest.mark.parametrize('src, encoding, expected',
                          [(BYTES, ENCODING, ROWS),
                           (STRING, None, ROWS)])
 def test_read_csv_iobase_reuse(src, encoding, expected):
+    kwargs = {'encoding': encoding}
     with (io.BytesIO if isinstance(src, bytes) else io.StringIO)(src) as buf:
         for _ in range(2):
-            assert read_csv(buf, encoding=encoding, as_list=True) == expected
+            assert read_csv(buf, as_list=True, **kwargs) == expected
             buf.seek(0)
+        for _ in range(2):
+            read_csv(buf, **kwargs).close()
+            assert not buf.closed
+        for _ in range(2):
+            assert next(read_csv(buf, **kwargs)) == expected[0]
+            buf.seek(0)
+        for _ in range(2):
+            assert list(read_csv(buf, **kwargs)) == expected
+            buf.seek(0)
+        assert not buf.closed
 
 
 @pytest.mark.parametrize(
@@ -82,7 +102,7 @@ def test_read_csv_filename(tmp_path, raw, encoding, expected):
     target = tmp_path / 'spam.csv'
     target.write_bytes(raw)
 
-    kwargs = {'encoding': encoding, 'as_list': True}
+    kwargs = {'encoding': encoding}
 
     if isinstance(expected, tuple):
         (exception, match) = expected
@@ -90,7 +110,50 @@ def test_read_csv_filename(tmp_path, raw, encoding, expected):
             read_csv(target, **kwargs)
         return
 
-    assert read_csv(target, **kwargs) == expected
+    assert read_csv(target, as_list=True, **kwargs) == expected
+    assert list(read_csv(target, **kwargs)) == expected
+
+
+@pytest.mark.parametrize('after_use', [False, True])
+def test_read_csv_filename_close_iterator(mocker, after_use):
+    mock_open = mocker.mock_open(read_data=STRING)
+    if sys.version_info < (3, 15):
+        enter_args = [mocker.ANY]
+        exit_args = [mocker.ANY] * 4
+        # work around https://github.com/python/cpython/issues/150484
+        cm = mock_open.return_value
+
+        def _exit_side_effect(*_):
+            cm.close()
+
+        cm.__exit__.side_effect = _exit_side_effect
+    else:
+        enter_args = []
+        exit_args = [mocker.ANY] * 3
+    mock_get_open = mocker.patch('csv23.shortcuts._get_open_func',
+                                 autospec=True,
+                                 return_value=mock_open)
+
+    filename = 'spam.csv'
+    rows = read_csv(filename)
+    assert isinstance(rows, Iterator)
+
+    mock_get_open.assert_called_once_with(filename, autocompress=False)
+    expected_calls = [
+        mocker.call(filename, mode='rt', encoding='utf-8', newline=''),
+        mocker.call().__enter__(*enter_args),
+        mocker.call().__iter__()]
+    assert mock_open.mock_calls == expected_calls
+
+    if after_use:
+        (expected,) = ROWS
+        assert next(rows) == expected
+        assert mock_open.mock_calls == expected_calls
+
+    rows.close()
+    expected_calls += [mocker.call().__exit__(*exit_args),
+                       mocker.call().close()]
+    assert mock_open.mock_calls == expected_calls
 
 
 @pytest.mark.parametrize(
@@ -104,11 +167,10 @@ def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
     with (zipfile.ZipFile(archive, mode='w') as z,
           z.open(filename, mode='w') as f):
         f.write(raw)
-
     assert archive.exists()
     assert archive.stat().st_size
 
-    kwargs = {'encoding': encoding, 'as_list': True}
+    kwargs = {'encoding': encoding}
 
     with zipfile.ZipFile(archive) as z, z.open(filename) as f:
         assert z.namelist() == [filename]
@@ -121,7 +183,10 @@ def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
             assert not f.closed
             return
 
-        assert read_csv(f, **kwargs) == expected
+        assert read_csv(f, as_list=True, **kwargs) == expected
+        assert not f.closed
+        f.seek(0)
+        assert list(read_csv(f, **kwargs)) == expected
         assert not f.closed
 
 
@@ -333,6 +398,7 @@ def test_roundtrip_csv_autocompress(tmp_path, filename, open_module,
     assert result.samefile(target)
 
     assert read_csv(filename, as_list=True, **kwargs) == rows
+    assert list(read_csv(filename, **kwargs)) == rows
 
 
 def test_autocompress_warning(tmp_path):
