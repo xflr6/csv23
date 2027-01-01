@@ -6,24 +6,11 @@ import functools
 from ._common import DIALECT, ROWTYPE, ENCODING, none_encoding
 from ._dispatch import get_reader, get_writer
 
-__all__ = ['open_reader',
+__all__ = ['open_csv',
+           'open_reader',
            'open_writer']
 
-OPEN_FUNCS = {}
-
 MODES = ('r', 'w')
-
-
-def register_open_func(*, mode: str):
-    assert mode in MODES
-    assert mode not in OPEN_FUNCS
-
-    def decorate(func):
-        assert callable(func)
-        OPEN_FUNCS[mode] = func
-        return func
-
-    return decorate
 
 
 def open_csv(filename, mode='r',
@@ -63,14 +50,25 @@ def open_csv(filename, mode='r',
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
-    try:
-        open_func = OPEN_FUNCS[mode]
-    except (KeyError, TypeError):
+    if mode not in MODES:
         raise ValueError(f'invalid {mode=}')
-    return open_func(filename, encoding, dialect, rowtype, **fmtparams)
+    if encoding is None:
+        encoding = none_encoding()
+    if mode == 'w' and rowtype == 'dict' and 'fieldnames' not in fmtparams:
+        raise TypeError("open_writer(rowtype='dict') requires a 'fieldnames' "
+                        "keyword argument to be passed to csv.DictWriter")
+    get_func = get_writer if mode == 'w' else get_reader
+    csv_func = functools.partial(get_func(rowtype, str), dialect=dialect, **fmtparams)
+    return _open_csv_file(filename, mode=mode, csv_func=csv_func, encoding=encoding)
 
 
-@register_open_func(mode='r')
+@contextlib.contextmanager
+def _open_csv_file(filename, *, mode, csv_func, encoding, newline=''):
+    """open() context manager returning csv_func(<file>, **csv_func_kwargs)."""
+    with open(filename, mode=mode, encoding=encoding, newline=newline) as f:
+        yield csv_func(f)
+
+
 def open_reader(filename,
                 encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
                 **fmtparams):
@@ -104,15 +102,10 @@ def open_reader(filename,
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
-    if encoding is None:
-        encoding = none_encoding()
-    return _open_csv_file(filename, {'mode': 'r', 'encoding': encoding},
-                          csv_func=functools.partial(get_reader(rowtype, str),
-                                                     dialect=dialect,
-                                                     **fmtparams))
+    return open_csv(filename, mode='r', dialect=dialect, rowtype=rowtype,
+                    encoding=encoding, **fmtparams)
 
 
-@register_open_func(mode='w')
 def open_writer(filename,
                 encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
                 **fmtparams):
@@ -146,19 +139,5 @@ def open_writer(filename,
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
-    if encoding is None:
-        encoding = none_encoding()
-    if rowtype == 'dict' and 'fieldnames' not in fmtparams:
-        raise TypeError("open_writer(rowtype='dict') requires a 'fieldnames' "
-                        "keyword argument to be passed to csv.DictWriter")
-    return _open_csv_file(filename, {'mode': 'w', 'encoding': encoding},
-                          csv_func=functools.partial(get_writer(rowtype, str),
-                                                     dialect=dialect,
-                                                     **fmtparams))
-
-
-@contextlib.contextmanager
-def _open_csv_file(filename, open_kwargs, csv_func):
-    """open() context manager returning csv_func(<file>, **csv_func_kwargs)."""
-    with open(filename, newline='', **open_kwargs) as f:
-        yield csv_func(f)
+    return open_csv(filename, mode='w', dialect=dialect, rowtype=rowtype,
+                    encoding=encoding, **fmtparams)
