@@ -69,12 +69,13 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
             elif isinstance(file, io.TextIOBase):
                 f = file
             else:
-                raise TypeError('need encoding for decoding byte-stream')
+                raise TypeError('need encoding to read from byte-stream')
         elif encoding is not None:
             open_func = _get_open_func(file, autocompress=autocompress)
             f = stack.enter_context(open_func(file, mode='rt', **open_kwargs))
         else:
             raise TypeError('need encoding for opening file by path')
+        del encoding
 
         reader = csv23_reader(f, dialect=dialect, encoding=False)
         if as_list:
@@ -147,10 +148,14 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
                 result = f = stack.enter_context(io.StringIO())
         elif hasattr(file, 'write'):
             if encoding is not None:
+                if isinstance(file, io.TextIOBase):
+                    raise TypeError('bytes-like object expected')
                 f = io.TextIOWrapper(file, **textio_kwargs)
                 stack.callback(f.detach)
-            else:
+            elif isinstance(file, io.TextIOBase):
                 f = file
+            else:
+                raise TypeError('need encoding to write to byte-stream')
             result = file
         elif hasattr(file, 'hexdigest'):
             if encoding is None:
@@ -163,6 +168,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             result = pathlib.Path(file)
         else:
             raise TypeError('need encoding for opening file by path')
+        del encoding
 
         writer = csv23_writer(f, dialect=dialect, encoding=False)
         if header is not None:

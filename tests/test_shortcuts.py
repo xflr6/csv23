@@ -216,12 +216,11 @@ def test_write_csv_none(rows, header, encoding, expected):
                          [(io.BytesIO, ROWS, None, ENCODING, BYTES),
                           (io.BytesIO, ROWS, HEADER, ENCODING, H_BYTES + BYTES),
                           (io.BytesIO, ROWS, None, None, (TypeError,
-                                                          r'bytes-like object is required')),
+                                                          r'need encoding')),
                           (io.StringIO, ROWS, None, None, STRING),
                           (io.StringIO, ROWS, HEADER, None, H_STRING + STRING),
                           (io.StringIO, ROWS, None, ENCODING, (TypeError,
-                                                               (r'(string|unicode)'
-                                                                r' argument expected')))])
+                                                               r'bytes-like object expected'))])
 def test_write_csv_iobase(cls, rows, header, encoding, expected):
     kwargs = {'header': header, 'encoding': encoding}
     with cls() as buf:
@@ -269,8 +268,7 @@ def test_write_csv_filename(tmp_path,
                          [(ROWS, None, ENCODING, BYTES),
                           (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
                           (ROWS, None, None, (TypeError,
-                                              (r'bytes-like object is required'
-                                               r'|does not support the buffer interface')))])
+                                              r'need encoding'))])
 def test_write_csv_zipfile(tmp_path,
                            rows, header, encoding, expected):
     kwargs = {'header': header, 'encoding': encoding}
