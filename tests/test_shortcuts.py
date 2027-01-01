@@ -2,6 +2,7 @@ from collections.abc import Iterator
 import contextlib
 import functools
 import hashlib
+import importlib
 import io
 import pathlib
 import sys
@@ -26,36 +27,36 @@ H_STRING = 'key,value\r\n'
 H_BYTES = b'key,value\r\n'
 
 
-@pytest.mark.parametrize(
-    'src, encoding, expected',
-    [(BYTES, ENCODING, ROWS),
-     (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
-     (BYTES, None, (TypeError, r'need encoding')),
-     (STRING, None, ROWS),
-     (H_STRING + STRING, None, [HEADER] + ROWS),
-     (STRING, ENCODING, (TypeError, r'bytes-like object expected'))])
+@pytest.mark.parametrize('src, encoding, expected',
+                         [(BYTES, ENCODING, ROWS),
+                          (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
+                          (BYTES, None, (TypeError,
+                                         r'need encoding')),
+                          (STRING, None, ROWS),
+                          (H_STRING + STRING, None, [HEADER] + ROWS),
+                          (STRING, ENCODING, (TypeError,
+                                              r'bytes-like object expected'))])
 def test_read_csv_iobase(tmp_path, src, encoding, expected):
-    buf = (io.BytesIO if isinstance(src, bytes) else io.StringIO)(src)
     kwargs = {'encoding': encoding}
+    with (io.BytesIO if isinstance(src, bytes) else io.StringIO)(src) as buf:
+        if isinstance(expected, tuple):
+            (exception, match) = expected
+            with pytest.raises(exception, match=match):
+                read_csv(buf, **kwargs)
+            assert not buf.closed, 'leave passed buffer open for the caller'
+            return
 
-    if isinstance(expected, tuple):
-        (exception, match) = expected
-        with pytest.raises(exception, match=match):
-            read_csv(buf, **kwargs)
+        assert read_csv(buf, as_list=True, **kwargs) == expected
         assert not buf.closed, 'leave passed buffer open for the caller'
-        return
-
-    assert read_csv(buf, as_list=True, **kwargs) == expected
-    assert not buf.closed, 'leave passed buffer open for the caller'
-    buf.seek(0)
-    rows = read_csv(buf, **kwargs)
-    assert isinstance(rows, Iterator)
-    assert list(rows) == expected
-    del rows
-    assert not buf.closed
+        buf.seek(0)
+        rows = read_csv(buf, **kwargs)
+        assert isinstance(rows, Iterator)
+        assert list(rows) == expected
+        del rows
+        assert not buf.closed
 
     source = tmp_path / 'spam.csv'
-    if isinstance(buf, io.TextIOBase):
+    if isinstance(src, str):
         assert encoding is None
         source.write_text(src, encoding='utf-8', newline='')
         open_kwargs = {'mode': 'rt', 'encoding': 'utf-8', 'newline': ''}
@@ -93,11 +94,11 @@ def test_read_csv_iobase_reuse(src, encoding, expected):
         assert not buf.closed
 
 
-@pytest.mark.parametrize(
-    'raw, encoding, expected',
-    [(BYTES, ENCODING, ROWS),
-     (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
-     (BYTES, None, (TypeError, r'need encoding'))])
+@pytest.mark.parametrize('raw, encoding, expected',
+                         [(BYTES, ENCODING, ROWS),
+                          (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
+                          (BYTES, None, (TypeError,
+                                         r'need encoding'))])
 def test_read_csv_filename(tmp_path, raw, encoding, expected):
     target = tmp_path / 'spam.csv'
     target.write_bytes(raw)
@@ -114,7 +115,8 @@ def test_read_csv_filename(tmp_path, raw, encoding, expected):
     assert list(read_csv(target, **kwargs)) == expected
 
 
-@pytest.mark.parametrize('after_use', [False, True])
+@pytest.mark.parametrize('after_use', [False,
+                                       True])
 def test_read_csv_filename_close_iterator(mocker, after_use):
     mock_open = mocker.mock_open(read_data=STRING)
     if sys.version_info < (3, 15):
@@ -156,11 +158,11 @@ def test_read_csv_filename_close_iterator(mocker, after_use):
     assert mock_open.mock_calls == expected_calls
 
 
-@pytest.mark.parametrize(
-    'raw, encoding, expected',
-    [(BYTES, ENCODING, ROWS),
-     (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
-     (BYTES, None, (TypeError, r'need encoding'))])
+@pytest.mark.parametrize('raw, encoding, expected',
+                         [(BYTES, ENCODING, ROWS),
+                          (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
+                          (BYTES, None, (TypeError,
+                                         r'need encoding'))])
 def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
     archive = tmp_path / 'spam.zip'
     filename = 'spam.csv'
@@ -190,37 +192,34 @@ def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
         assert not f.closed
 
 
-@pytest.mark.parametrize(
-    'rows, header, encoding, expected',
-    [(ROWS, None, ENCODING, BYTES),
-     (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
-     (ROWS, None, None, STRING),
-     (ROWS, HEADER, None, H_STRING + STRING)])
+@pytest.mark.parametrize('rows, header, encoding, expected',
+                         [(ROWS, None, ENCODING, BYTES),
+                          (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
+                          (ROWS, None, None, STRING),
+                          (ROWS, HEADER, None, H_STRING + STRING)])
 def test_write_csv_none(rows, header, encoding, expected):
     result = write_csv(None, rows, header=header, encoding=encoding)
     assert result == expected
 
 
-@pytest.mark.parametrize(
-    'rows, header, encoding, expected',
-    [(ROWS, None, ENCODING, BYTES),
-     (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
-     (ROWS, None, None, STRING),
-     (ROWS, HEADER, None, H_STRING + STRING)])
+@pytest.mark.parametrize('rows, header, encoding, expected',
+                         [(ROWS, None, ENCODING, BYTES),
+                          (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
+                          (ROWS, None, None, STRING),
+                          (ROWS, HEADER, None, H_STRING + STRING)])
 def test_write_csv_write(rows, header, encoding, expected):
-    buf = io.StringIO() if encoding is None else io.BytesIO()
-    result = write_csv(buf, rows, header=header, encoding=encoding)
-    assert result is buf
-    assert result.getvalue() == expected
+    with (io.BytesIO() if encoding is not None else io.StringIO()) as buf:
+        result = write_csv(buf, rows, header=header, encoding=encoding)
+        assert result is buf
+        assert result.getvalue() == expected
 
 
-@pytest.mark.parametrize(
-    'rows, header, encoding, expected',
-    [(ROWS, None, ENCODING, BYTES),
-     (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
-     (ROWS, None, None, (TypeError,
-                         (r'bytes-like object is required'
-                          r'|does not support the buffer interface')))])
+@pytest.mark.parametrize('rows, header, encoding, expected',
+                         [(ROWS, None, ENCODING, BYTES),
+                          (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
+                          (ROWS, None, None, (TypeError,
+                                              (r'bytes-like object is required'
+                                               r'|does not support the buffer interface')))])
 def test_write_csv_zipfile(tmp_path, rows, header, encoding, expected):
     kwargs = {'header': header, 'encoding': encoding}
 
@@ -244,14 +243,15 @@ def test_write_csv_zipfile(tmp_path, rows, header, encoding, expected):
         assert z.read(filename) == expected
 
 
-@pytest.mark.parametrize(
-    'filename, rows, header, encoding, expected',
-    [('spam.csv', ROWS, None, ENCODING, BYTES),
-     ('spam.csv', ROWS, HEADER, ENCODING, H_BYTES + BYTES),
-     (pathlib.Path('spam.csv'), ROWS, None, ENCODING, BYTES),
-     ('nonfilename', ROWS, None, None, (TypeError, r'need encoding'))])
+@pytest.mark.parametrize('filename, rows, header, encoding, expected',
+                         [('spam.csv', ROWS, None, ENCODING, BYTES),
+                          ('spam.csv', ROWS, HEADER, ENCODING, H_BYTES + BYTES),
+                          (pathlib.Path('spam.csv'), ROWS, None, ENCODING, BYTES),
+                          ('nonfilename', ROWS, None, None, (TypeError,
+                                                             r'need encoding'))])
 def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected):
     kwargs = {'header': header, 'encoding': encoding}
+    filename = tmp_path / filename
 
     if isinstance(expected, tuple):
         assert encoding is None
@@ -260,17 +260,14 @@ def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected
             write_csv(filename, rows, **kwargs)
         return
 
-    target = tmp_path / filename
-
     with contextlib.chdir(tmp_path):
         result = write_csv(filename, rows, **kwargs)
         assert result.exists()
-        assert target.exists()
-        assert result.samefile(target)
-        assert result.samefile(pathlib.Path(filename))
+        assert filename.exists()
+        assert result.samefile(filename)
 
-    assert target.stat().st_size
-    assert target.read_bytes() == expected
+    assert filename.stat().st_size
+    assert filename.read_bytes() == expected
 
 
 @pytest.mark.parametrize(
@@ -340,14 +337,13 @@ def test_write_csv_hash_bom_encoding(monkeypatch, mocker, hash_name='sha256'):
     assert result.hashsum.hexdigest() == expected
 
 
-@pytest.mark.parametrize(
-    'rows, header, encoding, hash_name',
-    [([], None, ENCODING, 'sha256'),
-     ([['spam']], None, ENCODING, 'sha256'),
-     ([], ['spam'], ENCODING, 'sha256'),
-     (ROWS, HEADER, ENCODING, 'sha256'),
-     (ROWS, HEADER, 'utf-16', 'sha1'),
-     ([(i,) for i in range(10)], None, 'utf-8-sig', 'sha256')])
+@pytest.mark.parametrize('rows, header, encoding, hash_name',
+                         [([], None, ENCODING, 'sha256'),
+                          ([['spam']], None, ENCODING, 'sha256'),
+                          ([], ['spam'], ENCODING, 'sha256'),
+                          (ROWS, HEADER, ENCODING, 'sha256'),
+                          (ROWS, HEADER, 'utf-16', 'sha1'),
+                          ([(i,) for i in range(10)], None, 'utf-8-sig', 'sha256')])
 def test_write_csv_equivalence(monkeypatch, tmp_path,
                                rows, header, encoding, hash_name):
     if len(rows) > 5:
@@ -368,34 +364,25 @@ def test_write_csv_equivalence(monkeypatch, tmp_path,
             == make_hash(r_filename).hexdigest())
 
 
-@pytest.mark.parametrize(
-    'filename, open_module, raw, encoding, rows',
-    [('spam.csv.bz2', 'bz2', BYTES, ENCODING, ROWS),
-     ('spam.csv.gz', 'gzip', BYTES, ENCODING, ROWS),
-     ('spam.csv.xz', 'lzma', BYTES, ENCODING, ROWS)])
-def test_roundtrip_csv_autocompress(tmp_path, filename, open_module,
-                                    raw, encoding, rows):
-    target = tmp_path / filename
-
-    filename = target
-
-    import importlib
-
+@pytest.mark.parametrize('filename, open_module, raw, encoding, rows',
+                         [('spam.csv.bz2', 'bz2', BYTES, ENCODING, ROWS),
+                          ('spam.csv.gz', 'gzip', BYTES, ENCODING, ROWS),
+                          ('spam.csv.xz', 'lzma', BYTES, ENCODING, ROWS)])
+def test_roundtrip_csv_autocompress(tmp_path,
+                                    filename, open_module, raw, encoding,
+                                    rows):
+    filename = tmp_path / filename
     open_module = importlib.import_module(open_module)
-
     with open_module.open(filename, mode='wb') as f:
         f.write(raw)
 
     kwargs = {'encoding': encoding, 'autocompress': True}
-
     assert read_csv(filename, as_list=True, **kwargs) == rows
-
-    target.unlink()
+    filename.unlink()
 
     result = write_csv(filename, rows, **kwargs)
-
     assert result.exists()
-    assert result.samefile(target)
+    assert result.samefile(filename)
 
     assert read_csv(filename, as_list=True, **kwargs) == rows
     assert list(read_csv(filename, **kwargs)) == rows
@@ -404,7 +391,5 @@ def test_roundtrip_csv_autocompress(tmp_path, filename, open_module,
 def test_autocompress_warning(tmp_path):
     target = tmp_path / 'spam.csv.gz'
     target.touch()
-
-    filename = target
     with pytest.warns(UserWarning, match=r'has suffix='):
-        read_csv(filename)
+        read_csv(target)
