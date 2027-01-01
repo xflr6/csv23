@@ -36,7 +36,8 @@ H_BYTES = b'key,value\r\n'
                           (H_STRING + STRING, None, [HEADER] + ROWS),
                           (STRING, ENCODING, (TypeError,
                                               r'bytes-like object expected'))])
-def test_read_csv_iobase(tmp_path, src, encoding, expected):
+def test_read_csv_iobase(tmp_path,
+                         src, encoding, expected):
     kwargs = {'encoding': encoding}
     with (io.BytesIO if isinstance(src, bytes) else io.StringIO)(src) as buf:
         if isinstance(expected, tuple):
@@ -56,15 +57,15 @@ def test_read_csv_iobase(tmp_path, src, encoding, expected):
         assert not buf.closed
 
     source = tmp_path / 'spam.csv'
-    if isinstance(src, str):
-        assert encoding is None
+    if isinstance(src, bytes) and encoding is not None:
+        source.write_bytes(src)
+        open_kwargs = {'mode': 'rb'}
+    elif isinstance(src, str) and encoding is None:
         source.write_text(src, encoding='utf-8', newline='')
         open_kwargs = {'mode': 'rt', 'encoding': 'utf-8', 'newline': ''}
         kwargs['encoding'] = None
     else:
-        assert encoding is not None
-        source.write_bytes(src)
-        open_kwargs = {'mode': 'rb'}
+        raise RuntimeError('impossible combination')
     with source.open(**open_kwargs) as f:
         assert read_csv(f, as_list=True, **kwargs) == expected
         assert not f.closed
@@ -99,7 +100,8 @@ def test_read_csv_iobase_reuse(src, encoding, expected):
                           (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
                           (BYTES, None, (TypeError,
                                          r'need encoding'))])
-def test_read_csv_filename(tmp_path, raw, encoding, expected):
+def test_read_csv_filename(tmp_path,
+                           raw, encoding, expected):
     target = tmp_path / 'spam.csv'
     target.write_bytes(raw)
 
@@ -163,7 +165,8 @@ def test_read_csv_filename_close_iterator(mocker, after_use):
                           (H_BYTES + BYTES, ENCODING, [HEADER] + ROWS),
                           (BYTES, None, (TypeError,
                                          r'need encoding'))])
-def test_read_csv_zipfile(tmp_path, raw, encoding, expected):
+def test_read_csv_zipfile(tmp_path,
+                          raw, encoding, expected):
     archive = tmp_path / 'spam.zip'
     filename = 'spam.csv'
     with (zipfile.ZipFile(archive, mode='w') as z,
@@ -209,14 +212,26 @@ def test_write_csv_none(rows, header, encoding, expected):
     assert result == expected
 
 
-@pytest.mark.parametrize('rows, header, encoding, expected',
-                         [(ROWS, None, ENCODING, BYTES),
-                          (ROWS, HEADER, ENCODING, H_BYTES + BYTES),
-                          (ROWS, None, None, STRING),
-                          (ROWS, HEADER, None, H_STRING + STRING)])
-def test_write_csv_iobase(rows, header, encoding, expected):
-    with (io.BytesIO() if encoding is not None else io.StringIO()) as buf:
-        result = write_csv(buf, rows, header=header, encoding=encoding)
+@pytest.mark.parametrize('cls, rows, header, encoding, expected',
+                         [(io.BytesIO, ROWS, None, ENCODING, BYTES),
+                          (io.BytesIO, ROWS, HEADER, ENCODING, H_BYTES + BYTES),
+                          (io.BytesIO, ROWS, None, None, (TypeError,
+                                                          r'bytes-like object is required')),
+                          (io.StringIO, ROWS, None, None, STRING),
+                          (io.StringIO, ROWS, HEADER, None, H_STRING + STRING),
+                          (io.StringIO, ROWS, None, ENCODING, (TypeError,
+                                                               r'string argument expected'))])
+def test_write_csv_iobase(cls, rows, header, encoding, expected):
+    kwargs = {'header': header, 'encoding': encoding}
+    with cls() as buf:
+        if isinstance(expected, tuple):
+            (exception, match) = expected
+            with pytest.raises(exception, match=match):
+                write_csv(buf, rows, **kwargs)
+            assert not buf.closed, 'leave passed buffer open for the caller'
+            return
+
+        result = write_csv(buf, rows, **kwargs)
         assert result is buf
         assert result.getvalue() == expected
 
@@ -227,7 +242,8 @@ def test_write_csv_iobase(rows, header, encoding, expected):
                           (pathlib.Path('spam.csv'), ROWS, None, ENCODING, BYTES),
                           ('nonfilename', ROWS, None, None, (TypeError,
                                                              r'need encoding'))])
-def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected):
+def test_write_csv_filename(tmp_path,
+                            filename, rows, header, encoding, expected):
     kwargs = {'header': header, 'encoding': encoding}
     filename = tmp_path / filename
 
@@ -254,7 +270,8 @@ def test_write_csv_filename(tmp_path, filename, rows, header, encoding, expected
                           (ROWS, None, None, (TypeError,
                                               (r'bytes-like object is required'
                                                r'|does not support the buffer interface')))])
-def test_write_csv_zipfile(tmp_path, rows, header, encoding, expected):
+def test_write_csv_zipfile(tmp_path,
+                           rows, header, encoding, expected):
     kwargs = {'header': header, 'encoding': encoding}
 
     archive = tmp_path / 'spam.zip'
