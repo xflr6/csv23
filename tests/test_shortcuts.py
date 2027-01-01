@@ -220,7 +220,8 @@ def test_write_csv_none(rows, header, encoding, expected):
                           (io.StringIO, ROWS, None, None, STRING),
                           (io.StringIO, ROWS, HEADER, None, H_STRING + STRING),
                           (io.StringIO, ROWS, None, ENCODING, (TypeError,
-                                                               r'string argument expected'))])
+                                                               (r'(string|unicode)'
+                                                                r' argument expected')))])
 def test_write_csv_iobase(cls, rows, header, encoding, expected):
     kwargs = {'header': header, 'encoding': encoding}
     with cls() as buf:
