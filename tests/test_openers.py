@@ -43,15 +43,19 @@ def test_open_csv_file(mocker, mock_open, event):
     csv_func = mocker.create_autospec(csv.reader, return_value=itertools.count())
     filename = mocker.sentinel.filename
     dialect = mocker.sentinel.dialect
+    kwargs = {'mode': mocker.sentinel.mode,
+              'csv_func': functools.partial(csv_func, dialect=dialect),
+              'encoding': mocker.sentinel.encoding}
 
     def iterrows():
-        kwargs = {'csv_func':  functools.partial(csv_func, dialect=dialect)}
-        with _open_csv_file(filename, {}, **kwargs) as reader:
+        with _open_csv_file(filename, **kwargs) as reader:
             yield from reader
 
     r = iterrows()
     assert next(r) == 0
-    mock_open.assert_called_once_with(filename, newline='')
+    mock_open.assert_called_once_with(filename, mode=kwargs['mode'],
+                                      encoding=kwargs['encoding'],
+                                      newline='')
     csv_func.assert_called_once_with(stream, dialect=dialect)
     stream.close.assert_not_called()
 
