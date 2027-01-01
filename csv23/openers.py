@@ -4,13 +4,11 @@ import contextlib
 import functools
 
 from ._common import DIALECT, ROWTYPE, ENCODING, none_encoding
-from ._dispatch import get_reader, get_writer
+from ._dispatch import MODE, get_csv_func
 
 __all__ = ['open_csv',
            'open_reader',
            'open_writer']
-
-MODES = ('r', 'w')
 
 
 def open_csv(filename, mode='r',
@@ -50,15 +48,15 @@ def open_csv(filename, mode='r',
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
-    if mode not in MODES:
+    if mode not in MODE:
         raise ValueError(f'invalid {mode=}')
     if encoding is None:
         encoding = none_encoding()
     if mode == 'w' and rowtype == 'dict' and 'fieldnames' not in fmtparams:
         raise TypeError("open_writer(rowtype='dict') requires a 'fieldnames' "
                         "keyword argument to be passed to csv.DictWriter")
-    get_func = get_writer if mode == 'w' else get_reader
-    csv_func = functools.partial(get_func(rowtype, str), dialect=dialect, **fmtparams)
+    csv_func = get_csv_func(mode, rowtype, str)
+    csv_func = functools.partial(csv_func, dialect=dialect, **fmtparams)
     return _open_csv_file(filename, mode=mode, csv_func=csv_func, encoding=encoding)
 
 

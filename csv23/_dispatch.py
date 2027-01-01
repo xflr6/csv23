@@ -3,20 +3,21 @@ import itertools
 
 __all__ = ['register_reader',
            'register_writer',
+           'get_csv_func',
            'get_reader',
            'get_writer']
 
 REGISTRY = {}
 
-KIND = ('reader', 'writer')
+MODE = ('r', 'w')
 ROWTYPE = ('list', 'dict', 'namedtuple')
 LINE_TYPE = (str, bytes)
 
-KEYS = set(itertools.product(KIND, ROWTYPE, LINE_TYPE))
+KEYS = set(itertools.product(MODE, ROWTYPE, LINE_TYPE))
 
 
-def register(kind, rowtype, line_type):
-    key = (kind, rowtype, line_type)
+def register(mode, rowtype, line_type):
+    key = (mode, rowtype, line_type)
     assert key in KEYS
     assert key not in REGISTRY
 
@@ -29,16 +30,16 @@ def register(kind, rowtype, line_type):
 
 
 (register_reader,
- register_writer) = (functools.partial(register, k) for k in KIND)
+ register_writer) = (functools.partial(register, m) for m in MODE)
 
 
-def get(kind, rowtype, line_type):
+def get_csv_func(mode, rowtype, line_type):
     try:
-        return REGISTRY[kind, rowtype, line_type]
+        return REGISTRY[mode, rowtype, line_type]
     except (KeyError, TypeError):
-        assert kind in KIND and line_type in LINE_TYPE
+        assert mode in MODE and line_type in LINE_TYPE
         raise ValueError(f'invalid/unsupported {rowtype=}')
 
 
 (get_reader,
- get_writer) = (functools.partial(get, k) for k in KIND)
+ get_writer) = (functools.partial(get_csv_func, m) for m in MODE)
