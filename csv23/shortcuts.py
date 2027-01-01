@@ -61,20 +61,20 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
     open_kwargs = {'encoding': encoding, 'newline': ''}
     with contextlib.ExitStack() as stack:
         if hasattr(file, 'read'):
-            if isinstance(file, io.TextIOBase):
-                if encoding is not None:
+            if encoding is not None:
+                if isinstance(file, io.TextIOBase):
                     raise TypeError('bytes-like object expected')
-                f = file
-            else:
-                if encoding is None:
-                    raise TypeError('need encoding for decoding byte-stream')
                 f = io.TextIOWrapper(file, **open_kwargs)
                 stack.callback(f.detach)
-        else:
-            if encoding is None:
-                raise TypeError('need encoding for opening file by path')
+            elif isinstance(file, io.TextIOBase):
+                f = file
+            else:
+                raise TypeError('need encoding for decoding byte-stream')
+        elif encoding is not None:
             open_func = _get_open_func(file, autocompress=autocompress)
             f = stack.enter_context(open_func(file, mode='rt', **open_kwargs))
+        else:
+            raise TypeError('need encoding for opening file by path')
 
         reader = csv23_reader(f, dialect=dialect, encoding=False)
         if as_list:
@@ -140,8 +140,11 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
     hashsum = None
     with contextlib.ExitStack() as stack:
         if file is None:
-            f = stack.enter_context(io.TextIOWrapper(io.BytesIO(), **textio_kwargs)
-                                    if encoding is not None else io.StringIO())
+            if encoding is not None:
+                f = stack.enter_context(io.TextIOWrapper(io.BytesIO(), **textio_kwargs))
+                result = f.buffer
+            else:
+                result = f = stack.enter_context(io.StringIO())
         elif hasattr(file, 'write'):
             if encoding is not None:
                 f = io.TextIOWrapper(file, **textio_kwargs)
@@ -154,12 +157,12 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
                 raise TypeError('need encoding for generating byte-stream')
             f = stack.enter_context(io.TextIOWrapper(io.BytesIO(), **textio_kwargs))
             result = hashsum = file
-        else:
-            if encoding is None:
-                raise TypeError('need encoding for opening file by path')
+        elif encoding is not None:
             open_func = _get_open_func(file, autocompress=autocompress)
             f = stack.enter_context(open_func(file, mode='wt', **open_kwargs))
             result = pathlib.Path(file)
+        else:
+            raise TypeError('need encoding for opening file by path')
 
         writer = csv23_writer(f, dialect=dialect, encoding=False)
         if header is not None:
@@ -187,7 +190,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             writer.writerows(rows)
 
         if file is None:
-            result = (f.buffer if encoding is not None else f).getvalue()
+            result = result.getvalue()
     return result
 
 
