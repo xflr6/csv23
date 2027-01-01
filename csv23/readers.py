@@ -12,8 +12,6 @@ __all__ = ['reader',
            'DictReader',
            'NamedTupleReader']
 
-ROW_NAME = 'Row'
-
 
 def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
     r"""CSV reader yielding lists of :func:`py:unicode` strings (PY3: :class:`py3:str`).
@@ -52,7 +50,7 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
     return get_reader('list', bytes)(stream, dialect, encoding, **fmtparams)
 
 
-register_reader('list', str)(csv.reader)
+register_reader('list', line_type=str)(csv.reader)
 
 
 class Reader:
@@ -80,7 +78,7 @@ class Reader:
         return self._reader.line_num
 
 
-@register_reader('list', bytes)
+@register_reader('list', line_type=bytes)
 class ListBytesReader(Reader):
     """CSV reader for iterables of 8-bit clean encoded (``bytes``) lines."""
 
@@ -89,8 +87,8 @@ class ListBytesReader(Reader):
         super().__init__(text_stream, dialect=dialect, **kwargs)
 
 
-@register_reader('dict', str)
-@register_reader('dict', bytes)
+@register_reader('dict', line_type=str)
+@register_reader('dict', line_type=bytes)
 class DictReader(csv.DictReader):
     """:func:`csv23.reader` yielding dicts of :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
 
@@ -100,8 +98,8 @@ class DictReader(csv.DictReader):
         self.reader = reader(f, dialect, encoding, **kwargs)
 
 
-@register_reader('namedtuple', str)
-@register_reader('namedtuple', bytes)
+@register_reader('namedtuple', line_type=str)
+@register_reader('namedtuple', line_type=bytes)
 class NamedTupleReader(Reader):
     r""":func:`csv23.reader` yielding namedtuples of :func:`py:unicode` strings (PY3: :class:`py3:str`).
 
@@ -136,6 +134,8 @@ class NamedTupleReader(Reader):
     ...         print(row.coordinate_x, row.coordinate_y)
     11 22
     """
+
+    ROW_NAME = 'Row'
 
     def __init__(self, stream, dialect=DIALECT, rename=False, row_name=ROW_NAME,
                  encoding=False, **kwargs):

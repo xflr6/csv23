@@ -49,7 +49,7 @@ def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
     return get_writer('list', bytes)(stream, dialect, encoding, **fmtparams)
 
 
-register_writer('list', str)(csv.writer)
+register_writer('list', line_type=str)(csv.writer)
 
 
 class Writer:
@@ -72,7 +72,7 @@ class Writer:
         return self._writer.dialect
 
 
-@register_writer('list', bytes)
+@register_writer('list', line_type=bytes)
 class ListBytesWriter(Writer):
     """CSV writer for writing 8-bit clean encoded (``bytes``) lines."""
 
@@ -92,8 +92,8 @@ class ListBytesWriter(Writer):
         return self._stream.write(line)
 
 
-@register_writer('dict', str)
-@register_writer('dict', bytes)
+@register_writer('dict', line_type=str)
+@register_writer('dict', line_type=bytes)
 class DictWriter(csv.DictWriter):
     """:func:`csv23.writer` for dicts where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
 
@@ -103,8 +103,8 @@ class DictWriter(csv.DictWriter):
         self.writer = writer(f, dialect, encoding, **kwargs)
 
 
-@register_writer('namedtuple', str)
-@register_writer('namedtuple', bytes)
+@register_writer('namedtuple', line_type=str)
+@register_writer('namedtuple', line_type=bytes)
 class NamedTupleWriter(Writer):
     r""":func:`csv23.writer` for namedtuples where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`).
 
