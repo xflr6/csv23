@@ -1,12 +1,16 @@
+from collections.abc import Callable
 import csv
+from typing import TypeVar
 
 __all__ = ['AsciiDelimited']
 
+_DialectT = TypeVar('_DialectT', bound=type[csv.Dialect])
 
-def register_dialect_cls(*, name: str):
+
+def register_dialect_cls(*, name: str) -> Callable[[_DialectT], _DialectT]:
     assert name.isidentifier()
 
-    def decorate(cls):
+    def decorate(cls: _DialectT) -> _DialectT:
         assert issubclass(cls, csv.Dialect)
         csv.register_dialect(name, cls)
         return cls

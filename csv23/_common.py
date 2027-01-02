@@ -1,13 +1,26 @@
 import codecs
+import csv
 import locale
+import os
+from typing import Literal, TypeAlias
 
-DIALECT = 'excel'
+DIALECT: Literal['excel'] = 'excel'
 
-ROWTYPE = 'list'
+ROWTYPE: Literal['list'] = 'list'
 
-ENCODING = 'utf-8'
+ENCODING: Literal['utf-8'] = 'utf-8'
 
-EIGHT_BIT_CLEAN = {
+DialectLike: TypeAlias = str | csv.Dialect | type[csv.Dialect]
+
+Mode: TypeAlias = Literal['r', 'w']
+
+RowType: TypeAlias = Literal['list', 'dict', 'namedtuple']
+
+OpenFile: TypeAlias = str | bytes | os.PathLike[str] | os.PathLike[bytes] | int
+
+PathLikeStr: TypeAlias = str | os.PathLike[str]
+
+EIGHT_BIT_CLEAN: set[str] = {
     'ascii',
     'cp437', 'cp720', 'cp737', 'cp775',
     'cp850', 'cp852', 'cp855', 'cp856', 'cp857', 'cp858',
@@ -23,9 +36,9 @@ EIGHT_BIT_CLEAN = {
 }
 
 
-def none_encoding():
+def none_encoding() -> str:
     return locale.getpreferredencoding()
 
 
-def is_8bit_clean(encoding):
+def is_8bit_clean(encoding: str) -> bool:
     return codecs.lookup(encoding).name in EIGHT_BIT_CLEAN

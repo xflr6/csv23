@@ -1,18 +1,113 @@
 """Convenience context managers."""
 
+from collections.abc import Callable, Iterator
 import contextlib
+from typing import Any, IO, Literal, TypeVar, overload
 
-from ._common import DIALECT, ROWTYPE, ENCODING, none_encoding
+from ._common import DIALECT, ROWTYPE, ENCODING, DialectLike, Mode, OpenFile, RowType, none_encoding
 from ._dispatch import MODE, get as get_csv_func
+from .readers import CsvReader, DictReader, NamedTupleReader
+from .writers import CsvWriter, DictWriter, NamedTupleWriter
 
 __all__ = ['open_csv',
            'open_reader',
            'open_writer']
 
+_T = TypeVar('_T')
 
-def open_csv(filename, mode='r',
-             encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
-             **fmtparams):
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['r'] = ...,
+             encoding: str | None = ..., dialect: DialectLike = ...,
+             rowtype: Literal['list'] = ...,
+             **fmtparams: Any) -> contextlib.AbstractContextManager[CsvReader]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['r'] = ...,
+             encoding: str | None = ..., dialect: DialectLike = ..., *,
+             rowtype: Literal['dict'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[DictReader]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['r'],
+             encoding: str | None, dialect: DialectLike,
+             rowtype: Literal['dict'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[DictReader]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['r'] = ...,
+             encoding: str | None = ..., dialect: DialectLike = ..., *,
+             rowtype: Literal['namedtuple'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleReader]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['r'],
+             encoding: str | None, dialect: DialectLike,
+             rowtype: Literal['namedtuple'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleReader]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['w'],
+             encoding: str | None = ..., dialect: DialectLike = ...,
+             rowtype: Literal['list'] = ...,
+             **fmtparams: Any) -> contextlib.AbstractContextManager[CsvWriter]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['w'],
+             encoding: str | None = ..., dialect: DialectLike = ..., *,
+             rowtype: Literal['dict'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[DictWriter]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['w'],
+             encoding: str | None, dialect: DialectLike,
+             rowtype: Literal['dict'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[DictWriter]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['w'],
+             encoding: str | None = ..., dialect: DialectLike = ..., *,
+             rowtype: Literal['namedtuple'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleWriter]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Literal['w'],
+             encoding: str | None, dialect: DialectLike,
+             rowtype: Literal['namedtuple'],
+             **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleWriter]:
+    ...
+
+
+@overload
+def open_csv(filename: OpenFile, mode: Mode = ...,
+             encoding: str | None = ..., dialect: DialectLike = ...,
+             rowtype: RowType = ...,
+             **fmtparams: Any) -> contextlib.AbstractContextManager[Any]:
+    ...
+
+
+def open_csv(filename: OpenFile, mode: Mode = 'r',
+             encoding: str | None = ENCODING, dialect: DialectLike = DIALECT,
+             rowtype: RowType = ROWTYPE,
+             **fmtparams: Any) -> contextlib.AbstractContextManager[Any]:
     r"""Context manager returning a CSV reader/writer (closing the file on exit).
 
     Args:
@@ -59,15 +154,66 @@ def open_csv(filename, mode='r',
 
 
 @contextlib.contextmanager
-def _open_csv_file(filename, /, *, mode, csv_func, encoding, newline=''):
+def _open_csv_file(filename: OpenFile, /, *, mode: Mode,
+                   csv_func: Callable[[IO[str]], _T],
+                   encoding: str, newline: str = '') -> Iterator[_T]:
     """open() context manager returning csv_func(<file>, **csv_func_kwargs)."""
     with open(filename, mode=mode, encoding=encoding, newline=newline) as f:
         yield csv_func(f)
 
 
-def open_reader(filename,
-                encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
-                **fmtparams):
+@overload
+def open_reader(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ...,
+                rowtype: Literal['list'] = ...,
+                **fmtparams: Any) -> contextlib.AbstractContextManager[CsvReader]:
+    ...
+
+
+@overload
+def open_reader(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ..., *,
+                rowtype: Literal['dict'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[DictReader]:
+    ...
+
+
+@overload
+def open_reader(filename: OpenFile,
+                encoding: str | None, dialect: DialectLike,
+                rowtype: Literal['dict'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[DictReader]:
+    ...
+
+
+@overload
+def open_reader(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ..., *,
+                rowtype: Literal['namedtuple'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleReader]:
+    ...
+
+
+@overload
+def open_reader(filename: OpenFile,
+                encoding: str | None, dialect: DialectLike,
+                rowtype: Literal['namedtuple'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleReader]:
+    ...
+
+
+@overload
+def open_reader(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ...,
+                rowtype: RowType = ...,
+                **fmtparams: Any) -> contextlib.AbstractContextManager[CsvReader | DictReader | NamedTupleReader]:
+    ...
+
+
+def open_reader(filename: OpenFile,
+                encoding: str | None = ENCODING, dialect: DialectLike = DIALECT,
+                rowtype: RowType = ROWTYPE,
+                **fmtparams: Any) -> contextlib.AbstractContextManager[Any]:
     r"""Context manager returning a CSV reader (closing the file on exit).
 
     Args:
@@ -102,9 +248,58 @@ def open_reader(filename,
                     encoding=encoding, **fmtparams)
 
 
-def open_writer(filename,
-                encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
-                **fmtparams):
+@overload
+def open_writer(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ...,
+                rowtype: Literal['list'] = ...,
+                **fmtparams: Any) -> contextlib.AbstractContextManager[CsvWriter]:
+    ...
+
+
+@overload
+def open_writer(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ..., *,
+                rowtype: Literal['dict'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[DictWriter]:
+    ...
+
+
+@overload
+def open_writer(filename: OpenFile,
+                encoding: str | None, dialect: DialectLike,
+                rowtype: Literal['dict'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[DictWriter]:
+    ...
+
+
+@overload
+def open_writer(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ..., *,
+                rowtype: Literal['namedtuple'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleWriter]:
+    ...
+
+
+@overload
+def open_writer(filename: OpenFile,
+                encoding: str | None, dialect: DialectLike,
+                rowtype: Literal['namedtuple'],
+                **fmtparams: Any) -> contextlib.AbstractContextManager[NamedTupleWriter]:
+    ...
+
+
+@overload
+def open_writer(filename: OpenFile,
+                encoding: str | None = ..., dialect: DialectLike = ...,
+                rowtype: RowType = ...,
+                **fmtparams: Any) -> contextlib.AbstractContextManager[CsvWriter | DictWriter | NamedTupleWriter]:
+    ...
+
+
+def open_writer(filename: OpenFile,
+                encoding: str | None = ENCODING, dialect: DialectLike = DIALECT,
+                rowtype: RowType = ROWTYPE,
+                **fmtparams: Any) -> contextlib.AbstractContextManager[Any]:
     r"""Context manager returning a CSV writer (closing the file on exit).
 
     Args:

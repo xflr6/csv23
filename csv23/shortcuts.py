@@ -2,6 +2,7 @@
 
 import builtins
 import bz2
+from collections.abc import Callable, Generator, Iterable, Iterator
 import contextlib
 import functools
 import gzip
@@ -11,24 +12,87 @@ import lzma
 import pathlib
 import platform
 import sys
+from typing import Any, IO, Literal, Protocol, TypeAlias, TypeVar, cast, overload
 import warnings
 
-from ._common import DIALECT, ENCODING
+from ._common import DIALECT, ENCODING, DialectLike, PathLikeStr
 from .readers import reader as csv23_reader
 from .writers import writer as csv23_writer
 
 __all__ = ['read_csv',
            'write_csv']
 
-SUFFIX_OPEN_MODULE = {'.bz2': bz2,
-                      '.gz': gzip,
-                      '.xz': lzma}
+_T = TypeVar('_T')
+
+
+class _SupportsRead(Protocol):
+    def read(self, size: int = ..., /) -> Any:
+        ...
+
+
+class _SupportsWrite(Protocol):
+    def write(self, data: Any, /) -> Any:
+        ...
+
+
+class _SupportsHash(Protocol):
+    def update(self, data: Any, /) -> None:
+        ...
+
+    def hexdigest(self) -> str:
+        ...
+
+
+_ReadSource: TypeAlias = PathLikeStr | _SupportsRead
+
+_WriteTargetT = TypeVar('_WriteTargetT', bound=_SupportsWrite | _SupportsHash)
+
+SUFFIX_OPEN_MODULE: dict[str, Any] = {'.bz2': bz2,
+                                      '.gz': gzip,
+                                      '.xz': lzma}
 
 HASH_UPDATE_BATCH_SIZE = 1_000
 
 
-def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
-             autocompress=False):
+@overload
+def read_csv(file: _ReadSource,
+             dialect: DialectLike = ...,
+             encoding: str | None = ...,
+             as_list: Literal[False] = ...,
+             autocompress: bool = ...) -> Generator[list[str], None, None]:
+    ...
+
+
+@overload
+def read_csv(file: _ReadSource,
+             dialect: DialectLike = ...,
+             encoding: str | None = ..., *,
+             as_list: Literal[True],
+             autocompress: bool = ...) -> list[list[str]]:
+    ...
+
+
+@overload
+def read_csv(file: _ReadSource,
+             dialect: DialectLike,
+             encoding: str | None,
+             as_list: Literal[True],
+             autocompress: bool = ...) -> list[list[str]]:
+    ...
+
+
+@overload
+def read_csv(file: _ReadSource,
+             dialect: DialectLike = ...,
+             encoding: str | None = ...,
+             as_list: bool = ...,
+             autocompress: bool = ...) -> Generator[list[str], None, None] | list[list[str]]:
+    ...
+
+
+def read_csv(file: _ReadSource, dialect: DialectLike = DIALECT,
+             encoding: str | None = ENCODING, as_list: bool = False,
+             autocompress: bool = False) -> Generator[list[str], None, None] | list[list[str]]:
     r"""Iterator yielding rows from a file-like object with CSV data.
 
     Args:
@@ -58,14 +122,16 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
         - ``encoding`` is required if ``file`` is binary or a filesystem path.
         - if ``file`` is a text stream, ``encoding`` needs to be ``None``.
     """
-    open_kwargs = {'encoding': encoding, 'newline': ''}
+    open_kwargs: dict[str, Any] = {'encoding': encoding, 'newline': ''}
+    f: Iterable[str]
     with contextlib.ExitStack() as stack:
         if hasattr(file, 'read'):
             if encoding is not None:
                 if isinstance(file, io.TextIOBase):
                     raise TypeError('bytes-like object expected')
-                f = io.TextIOWrapper(file, **open_kwargs)
-                stack.callback(f.detach)
+                wrapper = io.TextIOWrapper(cast(IO[bytes], file), **open_kwargs)
+                stack.callback(wrapper.detach)
+                f = wrapper
             elif isinstance(file, io.TextIOBase):
                 f = file
             else:
@@ -81,27 +147,81 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
         if as_list:
             return list(reader)
 
-        def iter_rows():
+        def iter_rows() -> Generator[list[str] | None, None, None]:
             with stack.pop_all():
-                yield
+                yield None
                 yield from reader
 
         rows = iter_rows()
         next(rows)
-        return rows
+        return cast(Generator[list[str], None, None], rows)
 
 
-def _get_open_func(filepath, /, *, autocompress: bool):
+def _get_open_func(filepath: PathLikeStr, /, *, autocompress: bool) -> Callable[..., Any]:
     suffix = ''.join(str(filepath).rpartition('.')[1:]).lower()
     if autocompress:
-        return SUFFIX_OPEN_MODULE.get(suffix, builtins).open
+        return cast(Callable[..., Any], SUFFIX_OPEN_MODULE.get(suffix, builtins).open)
     if suffix in SUFFIX_OPEN_MODULE:
         warnings.warn(f'{filepath=} has {suffix=} but autocompress=False')
     return builtins.open
 
 
-def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
-              autocompress=False):
+@overload
+def write_csv(file: None,
+              rows: Iterable[Iterable[Any]],
+              header: Iterable[Any] | None = ...,
+              dialect: DialectLike = ...,
+              encoding: str = ...,
+              autocompress: bool = ...) -> bytes:
+    ...
+
+
+@overload
+def write_csv(file: None,
+              rows: Iterable[Iterable[Any]],
+              header: Iterable[Any] | None = ...,
+              dialect: DialectLike = ..., *,
+              encoding: None,
+              autocompress: bool = ...) -> str:
+    ...
+
+
+@overload
+def write_csv(file: None,
+              rows: Iterable[Iterable[Any]],
+              header: Iterable[Any] | None,
+              dialect: DialectLike,
+              encoding: None,
+              autocompress: bool = ...) -> str:
+    ...
+
+
+@overload
+def write_csv(file: PathLikeStr,
+              rows: Iterable[Iterable[Any]],
+              header: Iterable[Any] | None = ...,
+              dialect: DialectLike = ...,
+              encoding: str | None = ...,
+              autocompress: bool = ...) -> pathlib.Path:
+    ...
+
+
+@overload
+def write_csv(file: _WriteTargetT,
+              rows: Iterable[Iterable[Any]],
+              header: Iterable[Any] | None = ...,
+              dialect: DialectLike = ...,
+              encoding: str | None = ...,
+              autocompress: bool = ...) -> _WriteTargetT:
+    ...
+
+
+def write_csv(file: PathLikeStr | _SupportsWrite | _SupportsHash | None,
+              rows: Iterable[Iterable[Any]],
+              header: Iterable[Any] | None = None,
+              dialect: DialectLike = DIALECT,
+              encoding: str | None = ENCODING,
+              autocompress: bool = False) -> pathlib.Path | _SupportsWrite | _SupportsHash | bytes | str:
     r"""Write rows into a file-like object using CSV format.
 
     Args:
@@ -136,9 +256,11 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
         - ``encoding`` is required if ``file`` is binary or a filesystem path.
         - if ``file`` is a text stream, ``encoding`` needs to be ``None``.
     """
-    open_kwargs = {'encoding': encoding, 'newline': ''}
-    textio_kwargs = open_kwargs | {'write_through': True}
-    hashsum = None
+    open_kwargs: dict[str, Any] = {'encoding': encoding, 'newline': ''}
+    textio_kwargs: dict[str, Any] = open_kwargs | {'write_through': True}
+    hashsum: _SupportsHash | None = None
+    f: Any
+    result: Any
     with contextlib.ExitStack() as stack:
         if file is None:
             if encoding is not None:
@@ -150,7 +272,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             if encoding is not None:
                 if isinstance(file, io.TextIOBase):
                     raise TypeError('bytes-like object expected')
-                f = io.TextIOWrapper(file, **textio_kwargs)
+                f = io.TextIOWrapper(cast(IO[bytes], file), **textio_kwargs)
                 stack.callback(f.detach)
             elif isinstance(file, io.TextIOBase):
                 f = file
@@ -161,7 +283,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             if encoding is None:
                 raise TypeError('need encoding for generating byte-stream')
             f = stack.enter_context(io.TextIOWrapper(io.BytesIO(), **textio_kwargs))
-            result = hashsum = file
+            result = hashsum = cast(_SupportsHash, file)
         elif encoding is not None:
             open_func = _get_open_func(file, autocompress=autocompress)
             f = stack.enter_context(open_func(file, mode='wt', **open_kwargs))
@@ -181,7 +303,8 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
                                  if platform.python_implementation() == 'PyPy'
                                  else buf.getbuffer)
 
-            def update_hashsum():
+            def update_hashsum() -> None:
+                assert hashsum is not None
                 hashsum.update(_get_update_bytes())
                 # NOTE: f.truncate(0) would prepend null bytes (\x00)
                 buf.seek(0)  # f.seek(0) would reset encoder possibly adding BOM
@@ -197,13 +320,13 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
 
         if file is None:
             result = result.getvalue()
-    return result
+    return cast(pathlib.Path | _SupportsWrite | _SupportsHash | bytes | str, result)
 
 
 if sys.version_info < (3, 12):
-    def itertools_batched(iterable, /, *, n):
-        iterable = iter(iterable)
-        next_slice = functools.partial(itertools.islice, iterable, n)
+    def itertools_batched(iterable: Iterable[_T], /, *, n: int) -> Iterator[list[_T]]:
+        iterator = iter(iterable)
+        next_slice = functools.partial(itertools.islice, iterator, n)
         return iter(lambda: list(next_slice()), [])
 else:
     itertools_batched = itertools.batched
