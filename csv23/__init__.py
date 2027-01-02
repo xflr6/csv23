@@ -22,6 +22,7 @@ from .readers import reader, DictReader, NamedTupleReader
 from .writers import writer, DictWriter, NamedTupleWriter
 
 from ._common import DIALECT, ROWTYPE, ENCODING
+from . import dialects  # noqa: F401
 
 __all__ = ['read_csv', 'write_csv',
            'iterrows',

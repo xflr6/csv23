@@ -2,7 +2,6 @@ import csv
 import pytest
 import warnings
 
-import csv23.dialects
 from csv23.openers import open_reader
 from csv23.readers import reader, ListBytesReader, NamedTupleReader
 
