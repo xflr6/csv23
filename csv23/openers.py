@@ -48,13 +48,14 @@ def open_csv(filename, mode='r',
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
     if mode not in MODE:
-        raise ValueError(f'invalid {mode=}')
+        raise ValueError(f'invalid {mode=} muse be one of {list(MODE)}')
     if mode == 'w' and rowtype == 'dict' and 'fieldnames' not in fmtparams:
-        raise TypeError("open_writer(rowtype='dict') requires a 'fieldnames' "
-                        "keyword argument to be passed to csv.DictWriter")
+        raise TypeError(f"open_csv({mode=}, {rowtype=}) requires a 'fieldnames'"
+                        " keyword argument to be passed to csv.DictWriter")
     if encoding is None:
         encoding = none_encoding()
-    csv_func = get_csv_func(mode, rowtype, str, dialect=dialect, **fmtparams)
+    kwargs = {'dialect': dialect} | fmtparams
+    csv_func = get_csv_func(mode, rowtype, line_type=str, **kwargs)
     return _open_csv_file(filename, mode=mode, csv_func=csv_func, encoding=encoding)
 
 

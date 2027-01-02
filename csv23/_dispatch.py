@@ -40,7 +40,8 @@ def get(mode, /, rowtype, line_type, **kwargs):
         func = REGISTRY[mode, rowtype, line_type]
     except (KeyError, TypeError):
         assert mode in MODE and line_type in LINE_TYPE
-        raise ValueError(f'invalid/unsupported {rowtype=}')
+        raise ValueError(f'invalid/unsupported {rowtype=}'
+                         f' must be one of {list(ROWTYPE)}')
     return functools.partial(func, **kwargs) if kwargs else func
 
 
