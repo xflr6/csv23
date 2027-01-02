@@ -15,7 +15,7 @@ __all__ = ['writer',
 
 
 def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
-    r"""CSV writer for rows where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`).
+    r"""CSV writer for rows where string values are :func:`py2:unicode` strings (PY3: :class:`py3:str`).
 
     Args:
         stream: File-like object (in binary mode if ``encoding`` is given).
@@ -26,7 +26,7 @@ def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
             underlying :func:`py3:csv.writer`.
 
     Returns:
-        A Python 3 :func:`py3:csv.writer` stand-in taking  a list of :func:`py:unicode` strings
+        A Python 3 :func:`py3:csv.writer` stand-in taking  a list of :func:`py2:unicode` strings
         (PY3: :class:`py3:str`) for each row.
 
     >>> import io
@@ -97,7 +97,7 @@ class ListBytesWriter(Writer):
 @register_writer('dict', line_type=str)
 @register_writer('dict', line_type=bytes)
 class DictWriter(csv.DictWriter):
-    """:func:`csv23.writer` for dicts where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
+    """:func:`csv23.writer` for dicts where string values are :func:`py2:unicode` strings (PY3: :class:`py3:str`)."""
 
     def __init__(self, f, fieldnames, restval='', extrasaction='raise',
                  dialect=DIALECT, encoding=False, **kwargs):
@@ -108,7 +108,7 @@ class DictWriter(csv.DictWriter):
 @register_writer('namedtuple', line_type=str)
 @register_writer('namedtuple', line_type=bytes)
 class NamedTupleWriter(Writer):
-    r""":func:`csv23.writer` for namedtuples where string values are :func:`py:unicode` strings (PY3: :class:`py3:str`).
+    r""":func:`csv23.writer` for namedtuples where string values are :func:`py2:unicode` strings (PY3: :class:`py3:str`).  # noqa: E501
 
     Args:
         stream: File-like object (in binary mode if ``encoding`` is given).

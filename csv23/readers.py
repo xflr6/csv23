@@ -14,20 +14,20 @@ __all__ = ['reader',
 
 
 def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
-    r"""CSV reader yielding lists of :func:`py:unicode` strings (PY3: :class:`py3:str`).
+    r"""CSV reader yielding lists of :func:`py2:unicode` strings (PY3: :class:`py3:str`).
 
     Args:
-        stream: Iterable of text (:func:`py:unicode`, PY3: :class:`py3:str`) lines.
-            If an ``encoding`` is given, iterable of encoded (:class:`py:str`, PY3: :class:`py3:bytes`)
+        stream: Iterable of text (:func:`py2:unicode`, PY3: :class:`py3:str`) lines.
+            If an ``encoding`` is given, iterable of encoded (:class:`py2:str`, PY3: :class:`py3:bytes`)
             lines in the given (8-bit clean) ``encoding``.
         dialect: Dialect argument for the underlying :func:`py3:csv.reader`.
         encoding: If not ``False`` (default): name of the encoding needed to
-            decode the encoded (:class:`py:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
+            decode the encoded (:class:`py2:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
         \**fmtparams: Keyword arguments (formatting parameters) for the
             underlying :func:`py3:csv.reader`.
 
     Returns:
-        A Python 3 :func:`py3:csv.reader` stand-in yielding a list of :func:`py:unicode` strings
+        A Python 3 :func:`py3:csv.reader` stand-in yielding a list of :func:`py2:unicode` strings
         (PY3: :class:`py3:str`) for each row.
 
     >>> import io
@@ -92,7 +92,7 @@ class ListBytesReader(Reader):
 @register_reader('dict', line_type=str)
 @register_reader('dict', line_type=bytes)
 class DictReader(csv.DictReader):
-    """:func:`csv23.reader` yielding dicts of :func:`py:unicode` strings (PY3: :class:`py3:str`)."""
+    """:func:`csv23.reader` yielding dicts of :func:`py2:unicode` strings (PY3: :class:`py3:str`)."""
 
     def __init__(self, f, fieldnames=None, restkey=None, restval=None,
                  dialect=DIALECT, encoding=False, **kwargs):
@@ -103,11 +103,11 @@ class DictReader(csv.DictReader):
 @register_reader('namedtuple', line_type=str)
 @register_reader('namedtuple', line_type=bytes)
 class NamedTupleReader(Reader):
-    r""":func:`csv23.reader` yielding namedtuples of :func:`py:unicode` strings (PY3: :class:`py3:str`).
+    r""":func:`csv23.reader` yielding namedtuples of :func:`py2:unicode` strings (PY3: :class:`py3:str`).
 
     Args:
-        stream: Iterable of text (:func:`py:unicode`, PY3: :class:`py3:str`) lines.
-            If an ``encoding`` is given, iterable of encoded (:class:`py:str`, PY3: :class:`py3:bytes`)
+        stream: Iterable of text (:func:`py2:unicode`, PY3: :class:`py3:str`) lines.
+            If an ``encoding`` is given, iterable of encoded (:class:`py2:str`, PY3: :class:`py3:bytes`)
             lines in the given (8-bit clean) ``encoding``.
         dialect: Dialect argument for the :func:`csv23.reader`.
         rename: rename argument for :func:`py3:collections.namedtuple`, or a
@@ -115,7 +115,7 @@ class NamedTupleReader(Reader):
             ``field_names`` of the namedtuple.
         row_name: The ``typename`` for the row :func:`py3:collections.namedtuple`.
         encoding: If not ``False`` (default): name of the encoding needed to
-            decode the encoded (:class:`py:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
+            decode the encoded (:class:`py2:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
         \**kwargs: Keyword arguments for the :func:`csv23.reader`.
 
     Raises:

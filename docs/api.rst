@@ -40,7 +40,7 @@ CSV readers and writers
 
 
 ``read_csv()``, ``write_csv()``, and ``iterrows()``
-----------------------------------
+---------------------------------------------------
 
 .. autofunction:: csv23.read_csv
 .. autofunction:: csv23.write_csv
