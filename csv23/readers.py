@@ -5,7 +5,7 @@ import csv
 import functools
 
 from ._common import DIALECT, ENCODING, none_encoding, is_8bit_clean
-from ._dispatch import register_reader, get_reader
+from ._dispatch import register_reader, make_reader
 
 __all__ = ['reader',
            'ListBytesReader',
@@ -41,13 +41,15 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
     Raises:
         NotImplementedError: If ``encoding`` is not 8-bit clean.
     """
+    kwargs = {'dialect': dialect} | fmtparams
     if encoding is False:
-        return get_reader('list', str)(stream, dialect, **fmtparams)
+        return make_reader(stream, rowtype='list', line_type=str, **kwargs)
     if encoding is None:
         encoding = none_encoding()
     if not is_8bit_clean(encoding):
         raise NotImplementedError(encoding)
-    return get_reader('list', bytes)(stream, dialect, encoding, **fmtparams)
+    kwargs['encoding'] = encoding
+    return make_reader(stream, rowtype='list', line_type=bytes, **kwargs)
 
 
 register_reader('list', line_type=str)(csv.reader)

@@ -1,10 +1,9 @@
 """Convenience context managers."""
 
 import contextlib
-import functools
 
 from ._common import DIALECT, ROWTYPE, ENCODING, none_encoding
-from ._dispatch import MODE, get_csv_func
+from ._dispatch import MODE, get as get_csv_func
 
 __all__ = ['open_csv',
            'open_reader',
@@ -50,18 +49,17 @@ def open_csv(filename, mode='r',
     """
     if mode not in MODE:
         raise ValueError(f'invalid {mode=}')
-    if encoding is None:
-        encoding = none_encoding()
     if mode == 'w' and rowtype == 'dict' and 'fieldnames' not in fmtparams:
         raise TypeError("open_writer(rowtype='dict') requires a 'fieldnames' "
                         "keyword argument to be passed to csv.DictWriter")
-    csv_func = get_csv_func(mode, rowtype, str)
-    csv_func = functools.partial(csv_func, dialect=dialect, **fmtparams)
+    if encoding is None:
+        encoding = none_encoding()
+    csv_func = get_csv_func(mode, rowtype, str, dialect=dialect, **fmtparams)
     return _open_csv_file(filename, mode=mode, csv_func=csv_func, encoding=encoding)
 
 
 @contextlib.contextmanager
-def _open_csv_file(filename, *, mode, csv_func, encoding, newline=''):
+def _open_csv_file(filename, /, *, mode, csv_func, encoding, newline=''):
     """open() context manager returning csv_func(<file>, **csv_func_kwargs)."""
     with open(filename, mode=mode, encoding=encoding, newline=newline) as f:
         yield csv_func(f)

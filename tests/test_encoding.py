@@ -2,7 +2,7 @@
 
 import pytest
 
-import csv23._dispatch
+from csv23._dispatch import REGISTRY
 from csv23.openers import open_reader, open_writer
 from csv23.readers import reader
 from csv23.writers import writer
@@ -13,14 +13,13 @@ def stream(mocker):
     return mocker.sentinel.stream
 
 
-@pytest.mark.parametrize(
-    'func, cls_key, mode',
-    [(open_reader, ('r', 'list', str), 'r'),
-     (open_writer, ('w', 'list', str), 'w')])
+@pytest.mark.parametrize('func, cls_key, mode',
+                         [(open_reader, ('r', 'list', str), 'r'),
+                          (open_writer, ('w', 'list', str), 'w')])
 def test_open_func_encoding_none(mocker, mock_open, stream,
                                  func, cls_key, mode, nonclean_none_encoding):
-    mock_cls = mocker.create_autospec(csv23._dispatch.REGISTRY[cls_key])
-    mocker.patch.dict('csv23._dispatch.REGISTRY', {cls_key: mock_cls})
+    mock_cls = mocker.create_autospec(REGISTRY[cls_key])
+    mocker.patch.dict(REGISTRY, {cls_key: mock_cls})
 
     with func(stream, encoding=None) as f:
         assert f is mock_cls.return_value
@@ -30,13 +29,12 @@ def test_open_func_encoding_none(mocker, mock_open, stream,
                                       mode=mode, newline='')
 
 
-@pytest.mark.parametrize(
-    'func, cls_key',
-    [(reader, ('r', 'list', bytes)),
-     (writer, ('w', 'list', bytes))])
+@pytest.mark.parametrize('func, cls_key',
+                         [(reader, ('r', 'list', bytes)),
+                          (writer, ('w', 'list', bytes))])
 def test_func_encoding_none(mocker, stream, func, cls_key, none_encoding):
-    mock_cls = mocker.create_autospec(csv23._dispatch.REGISTRY[cls_key])
-    mocker.patch.dict('csv23._dispatch.REGISTRY', {cls_key: mock_cls})
+    mock_cls = mocker.create_autospec(REGISTRY[cls_key])
+    mocker.patch.dict(REGISTRY, {cls_key: mock_cls})
 
     assert func(stream, encoding=None) is mock_cls.return_value
 
