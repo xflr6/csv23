@@ -26,10 +26,17 @@ def test_rowtype_dict(filepath,
         assert list(r) == row_dicts
 
 
-@pytest.mark.parametrize('rowtype', ['nonrowtype', None, object(), []])
-@pytest.mark.parametrize('func', [open_reader, open_writer])
+@pytest.mark.parametrize('rowtype',
+                         ['nonrowtype',
+                          None,
+                          object(),
+                          []])
+@pytest.mark.parametrize('func',
+                         [open_reader,
+                          open_writer])
 def test_func_rowtype_invalid(mocker,
-                              func, rowtype):
+                              func,
+                              rowtype):
     with pytest.raises(ValueError, match=r'invalid/unsupported rowtype'):
         func(mocker.sentinel.stream, rowtype=rowtype)
 
