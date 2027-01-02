@@ -1,4 +1,4 @@
-"""Test dialect argument for readers and writers."""
+"""Test ``dialect`` argument for readers and writers."""
 
 import csv
 
@@ -21,18 +21,19 @@ EXCEL = {'delimiter': ',',
 
 EXCEL_TAB = EXCEL | {'delimiter': '\t'}
 
-ARGS_FORMAT_DIALECT = [([], {}, csv.excel),
-                       ([None], {}, csv.excel),
-                       (['excel'], {}, csv.excel),
-                       ([], EXCEL, csv.excel),
-                       (['excel-tab'], {}, csv.excel_tab),
-                       ([csv.excel_tab], {}, csv.excel_tab),
-                       ([], EXCEL_TAB, csv.excel_tab)]
 
-
-@pytest.mark.parametrize('args, fmtparams, expected', ARGS_FORMAT_DIALECT)
+@pytest.mark.parametrize('args, fmtparams, expected',
+                         [([], {}, csv.excel),
+                          ([None], {}, csv.excel),
+                          (['excel'], {}, csv.excel),
+                          ([], EXCEL, csv.excel),
+                          (['excel-tab'], {}, csv.excel_tab),
+                          ([csv.excel_tab], {}, csv.excel_tab),
+                          ([], EXCEL_TAB, csv.excel_tab)])
 @pytest.mark.parametrize('cls', [ListBytesReader, ListBytesWriter])
-def test_cls_dialect(mocker, cls, args, fmtparams, expected):
+def test_cls_dialect(mocker,
+                     cls,
+                     args, fmtparams, expected):
     stream = mocker.mock_open()()
     inst = cls(stream, *args, **fmtparams)
     assert dialect_attrs(inst.dialect) == dialect_attrs(expected)

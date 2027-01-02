@@ -3,7 +3,7 @@ import pytest
 import warnings
 
 from csv23.openers import open_reader
-from csv23.readers import reader, NamedTupleReader, ListBytesReader
+from csv23.readers import reader, ListBytesReader, NamedTupleReader
 
 EXCEL = {}
 
@@ -13,24 +13,34 @@ SLASH = {'quoting': csv.QUOTE_NONE, 'escapechar': '\\'}
 
 ASCII = {'dialect': 'ascii'}
 
-LINE_FORMAT_ROW = [
-    ('spam,"eggs",spam spam,"eggs eggs"\r\n', EXCEL, ['spam', 'eggs', 'spam spam', 'eggs eggs']),
-    ('"spam, spam","eggs\n eggs"\r\n', EXCEL, ['spam, spam', 'eggs\n eggs']),
-    ('"""spam""","eggs ""eggs"" eggs"\r\n', EXCEL, ['"spam"', 'eggs "eggs" eggs']),
-    ('sp\u00e4m,\u00ebggs\r\n', EXCEL, ['sp\u00e4m', '\u00ebggs']),
-    ('sp\u00e5m,\u20acggs\r\n', EXCEL, ['sp\u00e5m', '\u20acggs']),
-    ('spam,e\U0001d11e\U0001d11es\r\n', EXCEL, ['spam', 'e\U0001d11e\U0001d11es']),
-    ('spam\r\n', SLASH, ['spam']),
-    ('"spam\\\\eggs"\r\n', QSLASH, ['spam\\eggs']),
-    ('spam\\\\eggs\r\n', QSLASH, ['spam\\eggs']),
-    pytest.param('spam\x1fspam spam\x1feggs, eggs\x1e', ASCII,
-                 ['spam', 'spam spam', 'eggs, eggs'],
-                 marks=pytest.mark.xfail(reason='FIXME')),
-]
+LINE_FORMAT_ROW = [('spam,"eggs",spam spam,"eggs eggs"\r\n', EXCEL,
+                    ['spam', 'eggs', 'spam spam', 'eggs eggs']),
+                   ('"spam, spam","eggs\n eggs"\r\n', EXCEL,
+                    ['spam, spam', 'eggs\n eggs']),
+                   ('"""spam""","eggs ""eggs"" eggs"\r\n', EXCEL,
+                    ['"spam"', 'eggs "eggs" eggs']),
+                   ('sp\u00e4m,\u00ebggs\r\n', EXCEL,
+                    ['sp\u00e4m', '\u00ebggs']),
+                   ('sp\u00e5m,\u20acggs\r\n', EXCEL,
+                    ['sp\u00e5m', '\u20acggs']),
+                   ('spam,e\U0001d11e\U0001d11es\r\n', EXCEL,
+                    ['spam', 'e\U0001d11e\U0001d11es']),
+                   ('spam\r\n', SLASH,
+                    ['spam']),
+                   ('"spam\\\\eggs"\r\n', QSLASH,
+                    ['spam\\eggs']),
+                   ('spam\\\\eggs\r\n', QSLASH,
+                    ['spam\\eggs']),
+                   pytest.param('spam\x1fspam spam\x1feggs, eggs\x1e', ASCII,
+                                ['spam', 'spam spam', 'eggs, eggs'],
+                                marks=pytest.mark.xfail(reason='FIXME'))]
 
 
-@pytest.mark.parametrize('line, fmtparams, expected', LINE_FORMAT_ROW)
-def test_open_reader(filepath, encoding, line, fmtparams, expected, n=12):
+@pytest.mark.parametrize('line, fmtparams, expected',
+                         LINE_FORMAT_ROW)
+def test_open_reader(filepath, encoding,
+                     line, fmtparams, expected,
+                     n=12):
     try:
         data = (line * n).encode(encoding)
     except UnicodeEncodeError:
@@ -44,8 +54,11 @@ def test_open_reader(filepath, encoding, line, fmtparams, expected, n=12):
             assert list(r) == [expected] * n
 
 
-@pytest.mark.parametrize('line, fmtparams, expected', LINE_FORMAT_ROW)
-def test_reader(inner_encoding, line, fmtparams, expected, n=12):
+@pytest.mark.parametrize('line, fmtparams, expected',
+                         LINE_FORMAT_ROW)
+def test_reader(inner_encoding,
+                line, fmtparams, expected,
+                n=12):
     encoding = inner_encoding
     if encoding is False:
         expected_type = type(csv.reader([]))
@@ -94,14 +107,19 @@ def test_named_tuple_reader_empty():  # noqa: N802
         next(reader)
 
 
-@pytest.mark.parametrize(
-    'header, match',
-    [('1spam,eggs\r\n', r'start with a number|valid identifiers'),  # noqa: N802
-     ('spam spam,eggs\r\n', r'alphanumeric|valid identifiers'),
-     ('spam.spam,eggs\r\n', r'alphanumeric|valid identifiers'),
-     ('spam-spam,eggs\r\n', r'alphanumeric|valid identifiers'),
-     ('class,eggs,\r\n', r'keyword'),
-     ('_spam,eggs\r\n', r'underscore')])
+@pytest.mark.parametrize('header, match',
+                         [('1spam,eggs\r\n',
+                           r'start with a number|valid identifiers'),  # noqa: N802
+                          ('spam spam,eggs\r\n',
+                           r'alphanumeric|valid identifiers'),
+                          ('spam.spam,eggs\r\n',
+                           r'alphanumeric|valid identifiers'),
+                          ('spam-spam,eggs\r\n',
+                           r'alphanumeric|valid identifiers'),
+                          ('class,eggs,\r\n',
+                           r'keyword'),
+                          ('_spam,eggs\r\n',
+                           r'underscore')])
 def test_named_tuple_reader_invalid_fieldname(header, match):
     reader = NamedTupleReader([header, '1,2\r\n'])
     with pytest.raises(ValueError, match=match):

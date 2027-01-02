@@ -1,4 +1,4 @@
-"""Test endoding argument for openers, readers, and writers."""
+"""Test ``endoding`` argument for openers, readers, and writers."""
 
 import pytest
 
@@ -16,8 +16,8 @@ def stream(mocker):
 @pytest.mark.parametrize('func, cls_key, mode',
                          [(open_reader, ('r', 'list', str), 'r'),
                           (open_writer, ('w', 'list', str), 'w')])
-def test_open_func_encoding_none(mocker, mock_open, stream,
-                                 func, cls_key, mode, nonclean_none_encoding):
+def test_open_func_encoding_none(mocker, mock_open, stream, nonclean_none_encoding,
+                                 func, cls_key, mode):
     mock_cls = mocker.create_autospec(REGISTRY[cls_key])
     mocker.patch.dict(REGISTRY, {cls_key: mock_cls})
 
@@ -32,7 +32,8 @@ def test_open_func_encoding_none(mocker, mock_open, stream,
 @pytest.mark.parametrize('func, cls_key',
                          [(reader, ('r', 'list', bytes)),
                           (writer, ('w', 'list', bytes))])
-def test_func_encoding_none(mocker, stream, func, cls_key, none_encoding):
+def test_func_encoding_none(mocker, stream, none_encoding,
+                            func, cls_key):
     mock_cls = mocker.create_autospec(REGISTRY[cls_key])
     mocker.patch.dict(REGISTRY, {cls_key: mock_cls})
 
@@ -41,7 +42,10 @@ def test_func_encoding_none(mocker, stream, func, cls_key, none_encoding):
     mock_cls.assert_called_once_with(stream, 'excel', none_encoding)
 
 
-@pytest.mark.parametrize('func', [reader, writer])
-def test_reader_encoding_nonclean(stream, func, nonclean_encoding):
+@pytest.mark.parametrize('func',
+                         [reader,
+                          writer])
+def test_reader_encoding_nonclean(stream, nonclean_encoding,
+                                  func):
     with pytest.raises(NotImplementedError):
         func(stream, encoding=nonclean_encoding)

@@ -20,13 +20,13 @@ def inner_encoding(request):
 
 
 @pytest.fixture(scope='session')
-def none_encoding():
-    return locale.getpreferredencoding()
+def nonclean_encoding():
+    return next(e for e in ENCODING if e not in CLEAN)
 
 
 @pytest.fixture(scope='session')
-def nonclean_encoding():
-    return next(e for e in ENCODING if e not in CLEAN)
+def none_encoding():
+    return locale.getpreferredencoding()
 
 
 @pytest.fixture

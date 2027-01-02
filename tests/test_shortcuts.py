@@ -117,9 +117,11 @@ def test_read_csv_filename(tmp_path,
     assert list(read_csv(target, **kwargs)) == expected
 
 
-@pytest.mark.parametrize('after_use', [False,
-                                       True])
-def test_read_csv_filename_close_iterator(mocker, after_use):
+@pytest.mark.parametrize('after_use',
+                         [False,
+                          True])
+def test_read_csv_filename_close_iterator(mocker,
+                                          after_use):
     mock_open = mocker.mock_open(read_data=STRING)
     if sys.version_info < (3, 15):
         enter_args = [mocker.ANY]
@@ -325,7 +327,8 @@ def test_write_csv_hash(rows, header, encoding, hash_name, expected):
     assert result.hexdigest() == expected
 
 
-def test_write_csv_hash_bom_encoding(monkeypatch, mocker, hash_name='sha256'):
+def test_write_csv_hash_bom_encoding(monkeypatch, mocker,
+                                     hash_name='sha256'):
     monkeypatch.setattr('csv23.shortcuts.HASH_UPDATE_BATCH_SIZE', 5)
 
     class HashSpy:
@@ -392,8 +395,7 @@ def test_write_csv_equivalence(monkeypatch, tmp_path,
                           ('spam.csv.gz', 'gzip', BYTES, ENCODING, ROWS),
                           ('spam.csv.xz', 'lzma', BYTES, ENCODING, ROWS)])
 def test_roundtrip_csv_autocompress(tmp_path,
-                                    filename, open_module, raw, encoding,
-                                    rows):
+                                    filename, open_module, raw, encoding, rows):
     filename = tmp_path / filename
     open_module = importlib.import_module(open_module)
     with open_module.open(filename, mode='wb') as f:

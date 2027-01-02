@@ -4,7 +4,7 @@ import csv
 import pytest
 
 from csv23.openers import open_writer
-from csv23.writers import writer, NamedTupleWriter, ListBytesWriter
+from csv23.writers import writer, ListBytesWriter, NamedTupleWriter
 
 EXCEL = {}
 
@@ -32,8 +32,11 @@ ROW_FORMAT_LINE = [(['spam', 'spam spam', 'eggs, eggs'], EXCEL,
                     'spam\x1fspam spam\x1feggs, eggs\x1e')]
 
 
-@pytest.mark.parametrize('row, fmtparams, expected', ROW_FORMAT_LINE)
-def test_open_writer(filepath, encoding, row, fmtparams, expected, n=12):
+@pytest.mark.parametrize('row, fmtparams, expected',
+                         ROW_FORMAT_LINE)
+def test_open_writer(filepath, encoding,
+                     row, fmtparams, expected,
+                     n=12):
     try:
         expected.encode(encoding)
     except UnicodeEncodeError:
@@ -50,21 +53,23 @@ def test_open_writer(filepath, encoding, row, fmtparams, expected, n=12):
     assert written == write_n
 
 
-@pytest.mark.parametrize(
-    'row, fmtparams, expected, match',
-    [(['spam', 'spam spam', 'eggs\x1f eggs'], ASCII,
-      csv.Error, r'need to escape'),
-     (['spam', 'spam spam', 'eggs\x1e eggs'], ASCII,
-      csv.Error, r'need to escape')])
-def test_open_writer_fail(filepath, encoding, row, fmtparams, expected, match):
+@pytest.mark.parametrize('row, fmtparams, expected, match',
+                         [(['spam', 'spam spam', 'eggs\x1f eggs'], ASCII,
+                           csv.Error, r'need to escape'),
+                          (['spam', 'spam spam', 'eggs\x1e eggs'], ASCII,
+                           csv.Error, r'need to escape')])
+def test_open_writer_fail(filepath, encoding,
+                          row, fmtparams, expected, match):
     with open_writer(filepath, encoding=encoding, **fmtparams) as w:
         with pytest.raises(expected, match=match):
             w.writerow(row)
 
 
-@pytest.mark.parametrize('row, fmtparams, expected', ROW_FORMAT_LINE)
+@pytest.mark.parametrize('row, fmtparams, expected',
+                         ROW_FORMAT_LINE)
 def test_writer(mocker, filepath, inner_encoding,
-                row, fmtparams, expected, n=12):
+                row, fmtparams, expected,
+                n=12):
     encoding = inner_encoding
     if encoding is False:
         expected_type = type(csv.writer(mocker.mock_open()()))
@@ -91,7 +96,7 @@ def test_writer(mocker, filepath, inner_encoding,
     assert written == write_n
 
 
-Row = collections.namedtuple('Row', ['column_1', 'column_2'])
+Row = collections.namedtuple('Row', field_names=['column_1', 'column_2'])
 
 
 @pytest.mark.parametrize('rows, lines',
@@ -100,7 +105,8 @@ Row = collections.namedtuple('Row', ['column_1', 'column_2'])
                            ['column_1,column_2\r\n',
                             'spam,spam spam\r\n',
                             'eggs,"eggs, eggs"\r\n'])])
-def test_named_tuple_writer(mocker, rows, lines):
+def test_named_tuple_writer(mocker,
+                            rows, lines):
     mock_open = mocker.mock_open()
     with mock_open('spam.csv', mode='w') as f:
         writer = NamedTupleWriter(f)

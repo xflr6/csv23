@@ -1,4 +1,4 @@
-"""Verify stdlib io.TextIOWrapper BOM-related behavior relevant for shortcuts.py.
+"""Verify stdlib io.TextIOWrapper BOM-related behavior relevant for shortcuts.
 
 References:
     - https://docs.python.org/3/library/io.html#io.TextIOWrapper
@@ -24,7 +24,8 @@ NO_BOM_ENCODING = {'utf-8-sig': 'utf-8',
                               'big': 'utf-32-be'}[sys.byteorder]}
 
 
-@pytest.mark.parametrize('charset, bom', CHARSET_BOM.items())
+@pytest.mark.parametrize('charset, bom',
+                         CHARSET_BOM.items())
 def test_textio_seek_zero_prepends_bom(charset, bom):
     with io.TextIOWrapper(io.BytesIO(), encoding=charset) as writer:
         assert writer.write('spam') == 4
@@ -45,7 +46,8 @@ def test_textio_seek_zero_prepends_bom(charset, bom):
     assert writer.closed and writer.buffer.closed
 
 
-@pytest.mark.parametrize('charset, bom', CHARSET_BOM.items())
+@pytest.mark.parametrize('charset, bom',
+                         CHARSET_BOM.items())
 def test_textio_buffer_seek_zero_does_not_prepend_bom(charset, bom):
     with io.TextIOWrapper(io.BytesIO(), encoding=charset) as writer:
         assert writer.write('spam') == 4
@@ -64,7 +66,8 @@ def test_textio_buffer_seek_zero_does_not_prepend_bom(charset, bom):
         assert not value.startswith(bom)
 
 
-@pytest.mark.parametrize('charset, bom', CHARSET_BOM.items())
+@pytest.mark.parametrize('charset, bom',
+                         CHARSET_BOM.items())
 def test_codecs_seek_zero_prepends_bom(charset, bom):
     with codecs.getwriter(charset)(io.BytesIO()) as writer:
         assert writer.write('spam') is None
@@ -86,7 +89,8 @@ def test_codecs_seek_zero_prepends_bom(charset, bom):
     assert writer.closed and writer.stream.closed
 
 
-@pytest.mark.parametrize('charset, bom', CHARSET_BOM.items())
+@pytest.mark.parametrize('charset, bom',
+                         CHARSET_BOM.items())
 def test_codecs_stream_seek_zero_does_not_prepend_bom(charset, bom):
     with codecs.getwriter(charset)(io.BytesIO()) as writer:
         assert writer.write('spam') is None

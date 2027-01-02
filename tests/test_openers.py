@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 import csv
 import functools
 import itertools
@@ -23,8 +24,13 @@ def test_open_csv(filepath, row=ROW):
         assert list(r) == [row]
 
 
-@pytest.mark.parametrize('mode', ['nonmode', None, object(), []])
-def test_open_csv_mode_invalid(mode, filename='nonfile'):
+@pytest.mark.parametrize('mode',
+                         ['nonmode',
+                          None,
+                          object(),
+                          []])
+def test_open_csv_mode_invalid(mode,
+                               filename='nonfile'):
     with pytest.raises(ValueError, match=r'invalid mode'):
         open_csv(filename, mode)
 
@@ -38,7 +44,8 @@ xfail_pypy = pytest.mark.xfail(sys.implementation.name == 'pypy',
                          ['close',
                           pytest.param('gc', marks=[xfail_pypy]),
                           RuntimeError])
-def test_open_csv_file(mocker, mock_open, event):
+def test_open_csv_file(mocker, mock_open,
+                       event):
     stream = mock_open.return_value
     csv_func = mocker.create_autospec(csv.reader, return_value=itertools.count())
     filename = mocker.sentinel.filename
@@ -47,11 +54,12 @@ def test_open_csv_file(mocker, mock_open, event):
               'csv_func': functools.partial(csv_func, dialect=dialect),
               'encoding': mocker.sentinel.encoding}
 
-    def iterrows():
+    def iter_rows():
         with _open_csv_file(filename, **kwargs) as reader:
             yield from reader
 
-    r = iterrows()
+    r = iter_rows()
+    assert isinstance(r, Iterator)
     assert next(r) == 0
     mock_open.assert_called_once_with(filename, mode=kwargs['mode'],
                                       encoding=kwargs['encoding'],
