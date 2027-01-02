@@ -47,13 +47,13 @@ def iterrows(filename, encoding=ENCODING, dialect=DIALECT,
         dialect: CSV dialect argument for :func:`csv23.reader`.
         rowtype (str):
             ``'list'`` for ``list`` rows,
-            ``'dict'`` for :class:`py:dict` rows,
-            ``'namedtuple'`` for :func:`py:collections.namedtuple` rows.
+            ``'dict'`` for :class:`py3:dict` rows,
+            ``'namedtuple'`` for :func:`py3:collections.namedtuple` rows.
         \**fmtparams: Keyword arguments (formatting parameters) for the
             :func:`csv23.reader`.
 
     Yields:
-        ``list``, :class:`py:dict`, or :func:`py:collections.namedtuple`:
+        ``list``, :class:`py3:dict`, or :func:`py3:collections.namedtuple`:
         The next row from the CSV file.
 
     >>> for row in iterrows('spam.csv', encoding='utf-8'):  # doctest: +SKIP
@@ -67,11 +67,11 @@ def iterrows(filename, encoding=ENCODING, dialect=DIALECT,
     >>> rows.close()  # doctest: +SKIP
 
     Notes:
-        - The rows are ``list`` or :class:`py:dict` of :func:`py:unicode` strings (PY3: :class:`py3:str`).
+        - The rows are ``list`` or :class:`py3:dict` of :func:`py:unicode` strings (PY3: :class:`py3:str`).
         - The underlying opened file object is closed automatically, i.e.
           on exhaustion, in case of an exception, or by garbage collection.
           To do it manually, call the ``.close()``.method  of the returned generator object.
-        - If ``encoding=None`` is given, :func:`py:locale.getpreferredencoding` is used.
+        - If ``encoding=None`` is given, :func:`py3:locale.getpreferredencoding` is used.
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """

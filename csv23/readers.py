@@ -20,11 +20,11 @@ def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
         stream: Iterable of text (:func:`py:unicode`, PY3: :class:`py3:str`) lines.
             If an ``encoding`` is given, iterable of encoded (:class:`py:str`, PY3: :class:`py3:bytes`)
             lines in the given (8-bit clean) ``encoding``.
-        dialect: Dialect argument for the underlying :func:`py:csv.reader`.
+        dialect: Dialect argument for the underlying :func:`py3:csv.reader`.
         encoding: If not ``False`` (default): name of the encoding needed to
             decode the encoded (:class:`py:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
         \**fmtparams: Keyword arguments (formatting parameters) for the
-            underlying :func:`py:csv.reader`.
+            underlying :func:`py3:csv.reader`.
 
     Returns:
         A Python 3 :func:`py3:csv.reader` stand-in yielding a list of :func:`py:unicode` strings
@@ -69,14 +69,14 @@ class Reader:
 
     @property
     def dialect(self):
-        """A read-only description of the dialect in use by the parser."""
+        """A read-only description of the ``dialect`` in use by the parser."""
         return self._reader.dialect
 
     @property
     def line_num(self):
         """The number of lines read from the source iterator.
         This is not the same as the number of records returned,
-        as records can span multiple lines."""
+        as records can span *multiple* lines."""
         return self._reader.line_num
 
 
@@ -110,10 +110,10 @@ class NamedTupleReader(Reader):
             If an ``encoding`` is given, iterable of encoded (:class:`py:str`, PY3: :class:`py3:bytes`)
             lines in the given (8-bit clean) ``encoding``.
         dialect: Dialect argument for the :func:`csv23.reader`.
-        rename: rename argument for :func:`py:collections.namedtuple`, or a
+        rename: rename argument for :func:`py3:collections.namedtuple`, or a
             function that is mapped to the first row to turn it into the
             ``field_names`` of the namedtuple.
-        row_name: The ``typename`` for the row :func:`py:collections.namedtuple`.
+        row_name: The ``typename`` for the row :func:`py3:collections.namedtuple`.
         encoding: If not ``False`` (default): name of the encoding needed to
             decode the encoded (:class:`py:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
         \**kwargs: Keyword arguments for the :func:`csv23.reader`.
@@ -122,9 +122,9 @@ class NamedTupleReader(Reader):
         NotImplementedError: If ``encoding`` is not 8-bit clean.
 
     Notes:
-        - Creates a :func:`py:collections.namedtuple` when reading the first row (header).
+        - Creates a :func:`py3:collections.namedtuple` when reading the first row (header).
         - Uses the first row as ``field_names``. They must be valid Python identifiers
-          (e.g. no hyphen or dot, they cannot be Python keywords like `class`).
+          (e.g. no hyphen or dot, they cannot be Python keywords like ``'class'``).
           They cannot start with an underscore.
         - ``rename=True`` replaces invalid ``field_names`` with positional names (``_0``, ``_1``, etc.).
         - If ``rename`` is callable, it is applied to turn the first row strings into ``field_names``.
@@ -147,9 +147,9 @@ class NamedTupleReader(Reader):
         self._row_cls = None
 
     def __next__(self):
-        """Return the next row of the reader's iterable object as a namedtuple,
+        """Return the next row of the reader's iterable object as a :func:`py3:collections.namedtuple`,
         parsed according to the current dialect.
-        Usually you should call this as next(reader)."""
+        Usually you should call this via ``next(<reader>)``."""
         make_row = self._make_row
         return make_row(next(self._reader))
 
@@ -170,5 +170,6 @@ class NamedTupleReader(Reader):
 
     @property
     def row_cls(self):
-        """The row tuple subclass from :func:`py:collections.namedtuple` (``None`` before the first row is read)."""
+        """The row ``tuple`` subclass from :func:`py3:collections.namedtuple`
+        (``None`` before the first row is read)."""
         return self._row_cls

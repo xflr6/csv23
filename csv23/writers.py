@@ -19,11 +19,11 @@ def writer(stream, dialect=DIALECT, encoding=False, **fmtparams):
 
     Args:
         stream: File-like object (in binary mode if ``encoding`` is given).
-        dialect: Dialect argument for the underlying :func:`py:csv.writer`.
+        dialect: Dialect argument for the underlying :func:`py3:csv.writer`.
         encoding: If not ``False`` (default): name of the encoding used to
             encode the output lines.
         \**fmtparams: Keyword arguments (formatting parameters) for the
-            underlying :func:`py:csv.writer`.
+            underlying :func:`py3:csv.writer`.
 
     Returns:
         A Python 3 :func:`py3:csv.writer` stand-in taking  a list of :func:`py:unicode` strings
@@ -64,13 +64,13 @@ class Writer:
         raise NotImplementedError  # pragma: no cover
 
     def writerows(self, rows):
-        """Write all rows to the writer's file object, formatted according to the current dialect."""
+        """Write all rows to the writer's file object, formatted according to the current ``dialect``."""
         for r in rows:
             self.writerow(r)
 
     @property
     def dialect(self):
-        """A read-only description of the dialect in use by the writer."""
+        """A read-only description of the ``dialect`` in use by the writer."""
         return self._writer.dialect
 
 
@@ -112,7 +112,7 @@ class NamedTupleWriter(Writer):
 
     Args:
         stream: File-like object (in binary mode if ``encoding`` is given).
-        dialect: Dialect argument for the func:`csv23.writer`.
+        dialect: Dialect argument for the :func:`csv23.writer`.
         encoding: If not ``False`` (default): name of the encoding used to
             encode the output lines.
         \**kwargs: Keyword arguments for the :func:`csv23.writer`.
@@ -125,7 +125,7 @@ class NamedTupleWriter(Writer):
         super().__init__(stream, dialect=dialect, encoding=encoding, **kwargs)
 
     def writerow(self, row):
-        """Write the row to the writer's file object, formatted according to the current dialect."""
+        """Write the row to the writer's file object, formatted according to the current ``dialect``."""
         self._writer.writerow(row._fields)
         self._writer.writerow(row)
         self.writerow = self._writer.writerow

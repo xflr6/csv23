@@ -43,7 +43,7 @@ def open_csv(filename, mode='r',
     Notes:
         - The ``reader``/``writer`` yields/expects string values as :func:`py:unicode` strings (PY3: :class:`py3:str`).
         - The underlying opened file object is closed on leaving the ``with``-block.
-        - If ``encoding=None`` is given, :func:`py:locale.getpreferredencoding` is used.
+        - If ``encoding=None`` is given, :func:`py3:locale.getpreferredencoding` is used.
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
@@ -93,9 +93,9 @@ def open_reader(filename,
     2
 
     Notes:
-        - The reader yields a ``list`` or :class:`py:dict` of :func:`py:unicode` strings (PY3: :class:`py3:str`).
+        - The reader yields a ``list`` or :class:`py3:dict` of :func:`py:unicode` strings (PY3: :class:`py3:str`).
         - The underlying opened file object is closed on leaving the ``with``-block.
-        - If ``encoding=None`` is given, :func:`py:locale.getpreferredencoding` is used.
+        - If ``encoding=None`` is given, :func:`py3:locale.getpreferredencoding` is used.
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
@@ -132,7 +132,7 @@ def open_writer(filename,
     Notes
         - The writer expects string values as :func:`py:unicode` strings (PY3: :class:`py3:str`).
         - The underlying opened file object is closed on leaving the ``with``-block.
-        - If ``encoding=None`` is given, :func:`py:locale.getpreferredencoding` is used.
+        - If ``encoding=None`` is given, :func:`py3:locale.getpreferredencoding` is used.
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
