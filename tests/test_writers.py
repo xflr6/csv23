@@ -3,6 +3,7 @@ import csv
 
 import pytest
 
+import csv23.dialects
 from csv23.openers import open_writer
 from csv23.writers import writer, ListBytesWriter, NamedTupleWriter
 

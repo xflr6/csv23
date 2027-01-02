@@ -1,7 +1,7 @@
 """Register custom CSV data format(s) for use the stdlib csv module.
 
 References:
-    - https://docs.python.org/3/library/csv.html#csv.Dialect
+    - https://docs.python.org/3/library/csv.html#dialects-and-formatting-parameters
 """
 
 import csv
@@ -32,6 +32,8 @@ class AsciiDelimited(csv.Dialect):
 
     skipinitialspace = False
 
+    # NOTE: ignored by stdlib csv.reader
+    # Cf. https://docs.python.org/3/library/csv.html#csv.Dialect.lineterminator
     lineterminator = '\x1e'  # https://en.wikipedia.org/wiki/Record_separator
 
     quoting = csv.QUOTE_NONE

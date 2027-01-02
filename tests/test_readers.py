@@ -2,6 +2,7 @@ import csv
 import pytest
 import warnings
 
+import csv23.dialects
 from csv23.openers import open_reader
 from csv23.readers import reader, ListBytesReader, NamedTupleReader
 
@@ -12,6 +13,10 @@ QSLASH = {'quoting': csv.QUOTE_MINIMAL, 'escapechar': '\\'}
 SLASH = {'quoting': csv.QUOTE_NONE, 'escapechar': '\\'}
 
 ASCII = {'dialect': 'ascii'}
+
+xfail_ascii_reader = pytest.mark.xfail(
+    reason='https://docs.python.org/3/library/csv.html#csv.Dialect.lineterminator',
+    raises=AssertionError)
 
 LINE_FORMAT_ROW = [('spam,"eggs",spam spam,"eggs eggs"\r\n', EXCEL,
                     ['spam', 'eggs', 'spam spam', 'eggs eggs']),
@@ -33,7 +38,7 @@ LINE_FORMAT_ROW = [('spam,"eggs",spam spam,"eggs eggs"\r\n', EXCEL,
                     ['spam\\eggs']),
                    pytest.param('spam\x1fspam spam\x1feggs, eggs\x1e', ASCII,
                                 ['spam', 'spam spam', 'eggs, eggs'],
-                                marks=pytest.mark.xfail(reason='FIXME'))]
+                                marks=xfail_ascii_reader)]
 
 
 @pytest.mark.parametrize('line, fmtparams, expected',

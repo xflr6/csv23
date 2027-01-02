@@ -39,7 +39,8 @@ def test_cls_dialect(mocker,
     assert dialect_attrs(inst.dialect) == dialect_attrs(expected)
 
 
-def dialect_attrs(dialect, attrs=[a for a in ATTRS if a != 'strict']):
-    result = {a: getattr(dialect, a) for a in attrs}
+def dialect_attrs(dialect):
+    result = {a: getattr(dialect, a) for a in ATTRS if a != 'strict'}
+    # https://docs.python.org/3/library/csv.html#csv.Dialect.strict
     result['strict'] = getattr(dialect, 'strict', False)
     return result
