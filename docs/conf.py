@@ -68,7 +68,4 @@ html_static_path = ['_static']
 # -- Options for intersphinx extension ---------------------------------------
 
 # Example configuration for intersphinx: refer to the Python standard library.
-intersphinx_mapping = {
-    'py2': ('https://docs.python.org/2', None),
-    'py': ('https://docs.python.org/3', None),
-}
+intersphinx_mapping = {'py': ('https://docs.python.org/3', None)}

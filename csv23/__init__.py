@@ -67,7 +67,7 @@ def iterrows(filename, encoding=ENCODING, dialect=DIALECT,
     >>> rows.close()  # doctest: +SKIP
 
     Notes:
-        - The rows are :class:`py:list` or :class:`py:dict` of :func:`py2:unicode` strings (PY3: :class:`py:str`).
+        - The rows are :class:`py:list` or :class:`py:dict` of :class:`py:str`).
         - The underlying opened file object is closed automatically, i.e.
           on exhaustion, in case of an exception, or by garbage collection.
           To do it manually, call the ``.close()``.method  of the returned generator object.
