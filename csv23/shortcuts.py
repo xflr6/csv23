@@ -29,7 +29,7 @@ HASH_UPDATE_BATCH_SIZE = 1_000
 
 def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
              autocompress=False):
-    r"""Iterator yielding rows from a file-like object with CSV data.
+    r"""Yield rows from a file-like object with CSV data.
 
     Args:
         file: Source as readable file-like object or filename/:class:`py:os.PathLike`.
@@ -39,8 +39,8 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
         autocompress(bool): Decompress if ``file`` is a path that ends in
             ``'.bz2'``, ``'.gz'``, or ``'.xz'``.
 
-    Returns:
-        An iterator yielding a :class:`py:list` of row values for each row.
+    Yields:
+        :class:`py:list` of values for each CSV row.
 
     >>> read_csv(io.BytesIO(b'spam,eggs\r\n'), encoding='ascii', as_list=True)
     [['spam', 'eggs']]

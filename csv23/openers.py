@@ -1,4 +1,8 @@
-"""Convenience context managers."""
+"""Provide context managers opening CSV files for reading or writing.
+
+References:
+    - https://docs.python.org/3/library/contextlib.html
+"""
 
 import contextlib
 
@@ -13,7 +17,7 @@ __all__ = ['open_csv',
 def open_csv(filename, mode='r',
              encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
              **fmtparams):
-    r"""Context manager returning a CSV reader/writer (closing the file on exit).
+    r"""Context manager returning a CSV reader/writer closing the file on exit.
 
     Args:
         filename: File (name) argument for the :func:`py:open` call.
@@ -69,7 +73,7 @@ def _open_csv_file(filename, /, *, mode, csv_func, encoding, newline=''):
 def open_reader(filename,
                 encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
                 **fmtparams):
-    r"""Context manager returning a CSV reader (closing the file on exit).
+    r"""Context manager returning a CSV reader closing the file on exit.
 
     Args:
         filename: File (name) argument for the :func:`py:open` call.
@@ -106,7 +110,7 @@ def open_reader(filename,
 def open_writer(filename,
                 encoding=ENCODING, dialect=DIALECT, rowtype=ROWTYPE,
                 **fmtparams):
-    r"""Context manager returning a CSV writer (closing the file on exit).
+    r"""Context manager returning a CSV writer closing the file on exit.
 
     Args:
         filename: File (name) argument for the :func:`py:open` call.

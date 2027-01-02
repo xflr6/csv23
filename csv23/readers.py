@@ -1,4 +1,8 @@
-"""Re/decoding csv.reader wrappers."""
+"""Wrappers extending csv.reader with more row types and re/decoding ability.
+
+References:
+    - https://docs.python.org/3/library/csv.html#csv.reader
+"""
 
 import collections
 import csv

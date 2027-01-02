@@ -1,4 +1,8 @@
-"""Re/encoding csv.writer wrappers."""
+"""Wrappers extending csv.writer with more row types and re/decoding ability.
+
+References:
+    - https://docs.python.org/3/library/csv.html#csv.writer
+"""
 
 import csv
 import io

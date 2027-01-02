@@ -1,4 +1,12 @@
-"""Python 3 drop-in for stdlib csv with added features and convenience functions."""
+"""Python 3 drop-in for stdlib csv with added features and convenience functions.
+
+References:
+    - https://csv23.readthedocs.io
+    - https://docs.python.org/3/library/csv.html
+    - https://docs.python.org/3/library/io.html
+    - https://docs.python.org/3/library/codecs.html
+    - https://docs.python.org/3/library/locale.html
+"""
 
 from csv import (QUOTE_MINIMAL, QUOTE_ALL, QUOTE_NONNUMERIC, QUOTE_NONE,
                  Error,
@@ -39,7 +47,7 @@ __copyright__ = 'Copyright (c) 2018-2026 Sebastian Bank'
 
 def iterrows(filename, encoding=ENCODING, dialect=DIALECT,
              rowtype=ROWTYPE, **fmtparams):
-    r"""Iterator yielding rows from a CSV file (closed on exaustion or error).
+    r"""Yield rows from a CSV file closed on exaustion or error.
 
     Args:
         filename: File (name) argument for the :func:`py:open` call.

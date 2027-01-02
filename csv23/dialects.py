@@ -1,3 +1,9 @@
+"""Register custom CSV data format(s) for use the stdlib csv module.
+
+References:
+    - https://docs.python.org/3/library/csv.html#csv.Dialect
+"""
+
 import csv
 
 __all__ = ['AsciiDelimited']
