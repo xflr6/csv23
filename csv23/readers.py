@@ -14,21 +14,21 @@ __all__ = ['reader',
 
 
 def reader(stream, dialect=DIALECT, encoding=False, **fmtparams):
-    r"""CSV reader yielding lists of :func:`py2:unicode` strings (PY3: :class:`py3:str`).
+    r"""CSV reader yielding lists of :func:`py2:unicode` strings (PY3: :class:`py:str`).
 
     Args:
-        stream: Iterable of text (:func:`py2:unicode`, PY3: :class:`py3:str`) lines.
-            If an ``encoding`` is given, iterable of encoded (:class:`py2:str`, PY3: :class:`py3:bytes`)
+        stream: Iterable of text (:func:`py2:unicode`, PY3: :class:`py:str`) lines.
+            If an ``encoding`` is given, iterable of encoded (:class:`py2:str`, PY3: :class:`py:bytes`)
             lines in the given (8-bit clean) ``encoding``.
-        dialect: Dialect argument for the underlying :func:`py3:csv.reader`.
+        dialect: Dialect argument for the underlying :func:`py:csv.reader`.
         encoding: If not ``False`` (default): name of the encoding needed to
-            decode the encoded (:class:`py2:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
+            decode the encoded (:class:`py2:str`, PY3: :class:`py:bytes`) lines from ``stream``.
         \**fmtparams: Keyword arguments (formatting parameters) for the
-            underlying :func:`py3:csv.reader`.
+            underlying :func:`py:csv.reader`.
 
     Returns:
-        A Python 3 :func:`py3:csv.reader` stand-in yielding a list of :func:`py2:unicode` strings
-        (PY3: :class:`py3:str`) for each row.
+        A Python 3 :func:`py:csv.reader` stand-in yielding a list of :func:`py2:unicode` strings
+        (PY3: :class:`py:str`) for each row.
 
     >>> import io
     >>> text = 'Spam!,Spam!,Spam!\r\nSpam!,Lovely Spam!,Lovely Spam!\r\n'
@@ -92,7 +92,7 @@ class ListBytesReader(Reader):
 @register_reader('dict', line_type=str)
 @register_reader('dict', line_type=bytes)
 class DictReader(csv.DictReader):
-    """:func:`csv23.reader` yielding dicts of :func:`py2:unicode` strings (PY3: :class:`py3:str`)."""
+    """:func:`csv23.reader` yielding dicts of :func:`py2:unicode` strings (PY3: :class:`py:str`)."""
 
     def __init__(self, f, fieldnames=None, restkey=None, restval=None,
                  dialect=DIALECT, encoding=False, **kwargs):
@@ -103,26 +103,26 @@ class DictReader(csv.DictReader):
 @register_reader('namedtuple', line_type=str)
 @register_reader('namedtuple', line_type=bytes)
 class NamedTupleReader(Reader):
-    r""":func:`csv23.reader` yielding namedtuples of :func:`py2:unicode` strings (PY3: :class:`py3:str`).
+    r""":func:`csv23.reader` yielding namedtuples of :func:`py2:unicode` strings (PY3: :class:`py:str`).
 
     Args:
-        stream: Iterable of text (:func:`py2:unicode`, PY3: :class:`py3:str`) lines.
-            If an ``encoding`` is given, iterable of encoded (:class:`py2:str`, PY3: :class:`py3:bytes`)
+        stream: Iterable of text (:func:`py2:unicode`, PY3: :class:`py:str`) lines.
+            If an ``encoding`` is given, iterable of encoded (:class:`py2:str`, PY3: :class:`py:bytes`)
             lines in the given (8-bit clean) ``encoding``.
         dialect: Dialect argument for the :func:`csv23.reader`.
-        rename: rename argument for :func:`py3:collections.namedtuple`, or a
+        rename: rename argument for :func:`py:collections.namedtuple`, or a
             function that is mapped to the first row to turn it into the
             ``field_names`` of the namedtuple.
-        row_name: The ``typename`` for the row :func:`py3:collections.namedtuple`.
+        row_name: The ``typename`` for the row :func:`py:collections.namedtuple`.
         encoding: If not ``False`` (default): name of the encoding needed to
-            decode the encoded (:class:`py2:str`, PY3: :class:`py3:bytes`) lines from ``stream``.
+            decode the encoded (:class:`py2:str`, PY3: :class:`py:bytes`) lines from ``stream``.
         \**kwargs: Keyword arguments for the :func:`csv23.reader`.
 
     Raises:
         NotImplementedError: If ``encoding`` is not 8-bit clean.
 
     Notes:
-        - Creates a :func:`py3:collections.namedtuple` when reading the first row (header).
+        - Creates a :func:`py:collections.namedtuple` when reading the first row (header).
         - Uses the first row as ``field_names``. They must be valid Python identifiers
           (e.g. no hyphen or dot, they cannot be Python keywords like ``'class'``).
           They cannot start with an underscore.
@@ -147,7 +147,7 @@ class NamedTupleReader(Reader):
         self._row_cls = None
 
     def __next__(self):
-        """Return the next row of the reader's iterable object as a :func:`py3:collections.namedtuple`,
+        """Return the next row of the reader's iterable object as a :func:`py:collections.namedtuple`,
         parsed according to the current dialect.
         Usually you should call this via ``next(<reader>)``."""
         make_row = self._make_row
@@ -170,6 +170,6 @@ class NamedTupleReader(Reader):
 
     @property
     def row_cls(self):
-        """The row ``tuple`` subclass from :func:`py3:collections.namedtuple`
+        """The row ``tuple`` subclass from :func:`py:collections.namedtuple`
         (``None`` before the first row is read)."""
         return self._row_cls

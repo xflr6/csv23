@@ -16,7 +16,7 @@ def open_csv(filename, mode='r',
     r"""Context manager returning a CSV reader/writer (closing the file on exit).
 
     Args:
-        filename: File (name) argument for the :func:`py3:open` call.
+        filename: File (name) argument for the :func:`py:open` call.
         mode (str): ``'r'`` for a :func:`csv23.reader`, ``'w'`` for a :func:`csv23.writer`.
         encoding (str): Name of the encoding used to de/encode the file content.
         dialect: CSV dialect argument for the :func:`csv23.reader`/:func:`csv23.writer`.
@@ -29,7 +29,7 @@ def open_csv(filename, mode='r',
             ``fieldnames`` if ``mode='w'`` and ``rowtype='dict'``).
 
     Returns:
-        A context manager returning a Python 3 :func:`py3:csv.reader`/:func:`py3:csv.writer` stand-in when entering.
+        A context manager returning a Python 3 :func:`py:csv.reader`/:func:`py:csv.writer` stand-in when entering.
 
     >>> row = ['Wonderful Spam', 'Lovely Spam']
     >>> with open_csv('spam.csv', mode='w') as writer:  # doctest: +SKIP
@@ -41,9 +41,9 @@ def open_csv(filename, mode='r',
         TypeError: With ``mode='w'`` and ``rowtype='dict'`` but missing ``fieldnames`` keyword argument.
 
     Notes:
-        - The ``reader``/``writer`` yields/expects string values as :func:`py2:unicode` strings (PY3: :class:`py3:str`).
+        - The ``reader``/``writer`` yields/expects string values as :func:`py2:unicode` strings (PY3: :class:`py:str`).
         - The underlying opened file object is closed on leaving the ``with``-block.
-        - If ``encoding=None`` is given, :func:`py3:locale.getpreferredencoding` is used.
+        - If ``encoding=None`` is given, :func:`py:locale.getpreferredencoding` is used.
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """
@@ -72,7 +72,7 @@ def open_reader(filename,
     r"""Context manager returning a CSV reader (closing the file on exit).
 
     Args:
-        filename: File (name) argument for the :func:`py3:open` call.
+        filename: File (name) argument for the :func:`py:open` call.
         encoding (str): Name of the encoding used to decode the file content.
         dialect: Dialect argument for the :func:`csv23.reader`.
         rowtype (str): ``'list'`` for a :func:`csv23.reader`,
@@ -82,7 +82,7 @@ def open_reader(filename,
             :func:`csv23.reader`.
 
     Returns:
-        A context manager returning a Python 3 :func:`py3:csv.reader` stand-in when entering.
+        A context manager returning a Python 3 :func:`py:csv.reader` stand-in when entering.
 
     >>> with open_reader('spam.csv', encoding='utf-8') as reader:  # doctest: +SKIP
     ...     for row in reader:
@@ -93,12 +93,12 @@ def open_reader(filename,
     2
 
     Notes:
-        - The reader yields a ``list`` or :class:`py3:dict` of :func:`py2:unicode` strings (PY3: :class:`py3:str`).
+        - The reader yields a :class:`py:list` or :class:`py:dict` of :func:`py2:unicode` strings (PY3: :class:`py:str`).
         - The underlying opened file object is closed on leaving the ``with``-block.
-        - If ``encoding=None`` is given, :func:`py3:locale.getpreferredencoding` is used.
+        - If ``encoding=None`` is given, :func:`py:locale.getpreferredencoding` is used.
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
-    """
+    """  # noqa: E501
     return open_csv(filename, mode='r', dialect=dialect, rowtype=rowtype,
                     encoding=encoding, **fmtparams)
 
@@ -109,7 +109,7 @@ def open_writer(filename,
     r"""Context manager returning a CSV writer (closing the file on exit).
 
     Args:
-        filename: File (name) argument for the :func:`py3:open` call.
+        filename: File (name) argument for the :func:`py:open` call.
         encoding (str): Name of the encoding used to encode the output lines.
         dialect: Dialect argument for the :func:`csv23.writer`.
         rowtype (str): ``'list'`` for a :func:`csv23.writer`,
@@ -120,7 +120,7 @@ def open_writer(filename,
             ``rowtype='dict'``).
 
     Returns:
-        A context manager returning a Python 3 :func:`py3:csv.writer` stand-in when entering.
+        A context manager returning a Python 3 :func:`py:csv.writer` stand-in when entering.
 
     >>> with open_writer('spam.csv', encoding='utf-8') as writer:  # doctest: +SKIP
     ...     writer.writerow(['Spam!', 'Spam!', 'Spam!'])
@@ -130,9 +130,9 @@ def open_writer(filename,
         TypeError: With ``rowtype='dict'`` but missing ``fieldnames`` keyword argument.
 
     Notes
-        - The writer expects string values as :func:`py2:unicode` strings (PY3: :class:`py3:str`).
+        - The writer expects string values as :func:`py2:unicode` strings (PY3: :class:`py:str`).
         - The underlying opened file object is closed on leaving the ``with``-block.
-        - If ``encoding=None`` is given, :func:`py3:locale.getpreferredencoding` is used.
+        - If ``encoding=None`` is given, :func:`py:locale.getpreferredencoding` is used.
         - Under Python 2, an optimized implementation is used for 8-bit encodings
           that are ASCII-compatible (e.g. the default ``'utf-8'``).
     """

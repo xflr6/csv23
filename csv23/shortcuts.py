@@ -32,15 +32,15 @@ def read_csv(file, dialect=DIALECT, encoding=ENCODING, as_list=False,
     r"""Iterator yielding rows from a file-like object with CSV data.
 
     Args:
-        file: Source as readable file-like object or filename/:class:`py3:os.PathLike`.
+        file: Source as readable file-like object or filename/:class:`py:os.PathLike`.
         dialect: CSV dialect argument for the :func:`csv23.reader`.
         encoding (str): Name of the encoding used to decode the file content.
-        as_list (bool): Return a :class:`py3:list` of rows instead of an iterator.
+        as_list (bool): Return a :class:`py:list` of rows instead of an iterator.
         autocompress(bool): Decompress if ``file`` is a path that ends in
             ``'.bz2'``, ``'.gz'``, or ``'.xz'``.
 
     Returns:
-        An iterator yielding a :class:`py3:list` of row values for each row.
+        An iterator yielding a :class:`py:list` of row values for each row.
 
     >>> read_csv(io.BytesIO(b'spam,eggs\r\n'), encoding='ascii', as_list=True)
     [['spam', 'eggs']]
@@ -106,7 +106,7 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
 
     Args:
         file: Target as writeable file-like object, or as filename
-            or :class:`py3:os.Pathlike`, or as updateable hash,
+            or :class:`py:os.Pathlike`, or as updateable hash,
             or ``None`` for string output.
         rows: CSV values to write as iterable of row value iterables.
         header: Iterable of first row values or ``None`` for no header.
@@ -116,9 +116,9 @@ def write_csv(file, rows, header=None, dialect=DIALECT, encoding=ENCODING,
             ``'.bz2'``, ``'.gz'``, or ``'.xz'``.
 
     Returns:
-        If ``file`` is a filename/path, return it as :class:`py3:pathlib.Path`.
+        If ``file`` is a filename/path, return it as :class:`py:pathlib.Path`.
         If ``file`` is a file-like object or a hash return it (without closing).
-        If ``file`` is ``None`` return the CSV data as :class:`py3:str`.
+        If ``file`` is ``None`` return the CSV data as :class:`py:str`.
 
     >>> write_csv(io.BytesIO(), iter([('spam', 'eggs')]), encoding='ascii').getvalue()
     b'spam,eggs\r\n'
